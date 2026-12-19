@@ -4,7 +4,7 @@ import { pathToFileURL } from 'url';
 import { build, defineConfig, type Plugin, type ResolvedConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 
-// Alamat penuh untuk og:url dan og:image. Masa deploy, SITE_URL datang dari setting GitHub Pages.
+// Alamat penuh untuk og:url dan og:image. Masa deploy, SITE_URL datang dari Environment Variables di Vercel.
 const ALAMAT_ASAL = 'https://autosystem.web.konten.site/';
 const alamat = process.env.SITE_URL ? process.env.SITE_URL.replace(/\/*$/, '/') : ALAMAT_ASAL;
 
