@@ -3,6 +3,12 @@ import abcH from '../assets/menu/home-abc.webp';
 import jagungH from '../assets/menu/home-jagung.webp';
 import jellyH from '../assets/menu/home-jelly.webp';
 import kokoH from '../assets/menu/home-koko.webp';
+import cendolK from '../assets/menu/home-cendol-360.webp';
+import abcK from '../assets/menu/home-abc-360.webp';
+import jagungK from '../assets/menu/home-jagung-360.webp';
+import jellyK from '../assets/menu/home-jelly-360.webp';
+import kokoK from '../assets/menu/home-koko-360.webp';
+import ubiK from '../assets/menu/home-ubi-360.webp';
 import cendolS from '../assets/menu/banner-cendol-800.webp';
 import cendolL from '../assets/menu/banner-cendol-1280.webp';
 import abcS from '../assets/menu/banner-abc-800.webp';
@@ -35,6 +41,7 @@ import item18 from '../assets/menu/item-ubi-lambung-10.webp';
 import item19 from '../assets/menu/item-ubi-lambung-20.webp';
 import item20 from '../assets/menu/item-ubi-lambung-35.webp';
 import item21 from '../assets/menu/item-ubi-lambung-coklat.webp';
+import kacangJagung from '../assets/menu/item-cendol-kacang-jagung.webp';
 import ubiH from '../assets/menu/home-ubi.webp';
 import ubiS from '../assets/menu/banner-ubi-800.webp';
 import ubiL from '../assets/menu/banner-ubi-1280.webp';
@@ -77,7 +84,16 @@ export const GAMBAR_ITEM = {
   'Ubi Lambung - Add On Topping': item21,
 };
 
+// Gambar kecil wakil kategori (page Order).
+export const GAMBAR_WAKIL = { cendol: item8, abc: item0, jagung: item2, jelly: item3, koko: item7, ubi: item19 };
+
 // Potongan dekat untuk kotak kategori di Home.
 export const GAMBAR_HOME = { cendol: cendolH, abc: abcH, jagung: jagungH, jelly: jellyH, koko: kokoH, ubi: ubiH };
+
+// Versi kecil untuk telefon.
+export const GAMBAR_HOME_KECIL = { cendol: cendolK, abc: abcK, jagung: jagungK, jelly: jellyK, koko: kokoK, ubi: ubiK };
+
+// Gambar set cendol di Order Majlis.
+export const GAMBAR_SET = { 'Cendol Biasa': item9, 'Cendol + Kacang': item10, 'Cendol + Kacang + Jagung': kacangJagung };
 
 export const GAMBAR_MAJLIS = { kecil: majlisS, besar: majlisL };

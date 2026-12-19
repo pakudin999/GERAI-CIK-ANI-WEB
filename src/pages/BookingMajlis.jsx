@@ -1,11 +1,13 @@
 import React, { useState, useMemo } from 'react';
 import { MAJLIS_CENDOL_ITEMS, MAJLIS_UBI_PACKAGES, MAJLIS_FREEBIE_MIN_QTY } from '../data/constants.js';
-import { GAMBAR_MAJLIS } from '../data/gambar.js';
+import { GAMBAR_MAJLIS, GAMBAR_SET, GAMBAR_WAKIL } from '../data/gambar.js';
 import { copy, waMajlis } from '../data/copy.js';
 import { getPriceForQuantity, sumItems } from '../lib/money.js';
 import { generateMajlisPdf } from '../lib/pdf.js';
+import { fotoHalus } from '../lib/foto.js';
 import { sendToWhatsApp } from '../lib/whatsapp.js';
-import { IkonMajlis, IkonUbi, IkonInfo, IkonSemak, IkonAmaran } from '../icons';
+import { IkonInfo, IkonSemak, IkonAmaran } from '../icons';
+import Harga from '../components/Harga.jsx';
 import PackageCard from '../components/PackageCard.jsx';
 import { MajlisSummary } from '../components/OrderSummary.jsx';
 import { MajlisForm } from '../components/CustomerForm.jsx';
@@ -116,12 +118,13 @@ const BookingMajlis = () => {
           className="majlis-foto"
           src={GAMBAR_MAJLIS.kecil}
           srcSet={`${GAMBAR_MAJLIS.kecil} 800w, ${GAMBAR_MAJLIS.besar} 1280w`}
-          sizes="(min-width: 1024px) 640px, 100vw"
+          sizes="(min-width: 768px) 640px, 50vw"
+          ref={fotoHalus}
           width="1280" height="720" alt="" decoding="async"
         />
         <div className="gc-card">
           <div className="gc-card__head">
-            <IkonMajlis size={24} />
+            <img className="order-foto" src={GAMBAR_WAKIL.cendol} width="44" height="44" alt="" decoding="async" ref={fotoHalus} />
             <h2 className="gc-h2">{C.cendolTitle}</h2>
           </div>
           <div className="gc-stack">
@@ -132,6 +135,8 @@ const BookingMajlis = () => {
               const inputId = `qty-${item.name}`;
               return (
                 <div key={item.name} className="gc-field">
+                  <div className="majlis-baris">
+                    <img className="order-foto" src={GAMBAR_SET[item.name]} width="56" height="56" alt="" decoding="async" ref={fotoHalus} />
                   <label htmlFor={inputId} className="gc-field__label">{item.name}</label>
                   <input
                     id={inputId}
@@ -145,10 +150,12 @@ const BookingMajlis = () => {
                     value={draft}
                     aria-invalid={belowMin || undefined}
                   />
+                  </div>
                   <ul className="gc-tier-list">
                     {item.tiers.map((t) => (
                       <li key={t.minQty} className={!isNaN(draftNum) && getPriceForQuantity(item, draftNum) === t.price ? 'is-current' : undefined}>
-                        {t.maxQty === Infinity ? C.tierUp(t.minQty, t.price.toFixed(2)) : C.tierRange(t.minQty, t.maxQty, t.price.toFixed(2))}
+                        <span>{t.maxQty === Infinity ? C.tierUp(t.minQty) : C.tierRange(t.minQty, t.maxQty)}</span>
+                        <Harga nilai={t.price} />
                       </li>
                     ))}
                   </ul>
@@ -170,7 +177,7 @@ const BookingMajlis = () => {
 
         <div className="gc-card">
           <div className="gc-card__head">
-            <IkonUbi size={24} />
+            <img className="order-foto" src={GAMBAR_WAKIL.ubi} width="44" height="44" alt="" decoding="async" ref={fotoHalus} />
             <h2 className="gc-h2">{C.ubiTitle}</h2>
           </div>
           <p className="gc-note gc-note--ok">

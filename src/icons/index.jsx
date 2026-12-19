@@ -10,6 +10,7 @@ import { IKON_MAKANAN } from './makanan.jsx';
 export * from './ui.jsx';
 export * from './makanan.jsx';
 export * from './jenama.jsx';
+export * from './logo.jsx';
 
 // Padan id kategori menu (MENU_CATEGORIES[].id) ke ikon makanan.
 // Id yang tak dikenali jatuh ke IkonGerai.

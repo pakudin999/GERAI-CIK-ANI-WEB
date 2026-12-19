@@ -1,5 +1,5 @@
 import React from 'react';
-import { rm } from '../lib/money.js';
+import Harga from './Harga.jsx';
 import { ikonKategori } from '../icons';
 
 // Kad kategori di halaman Menu (senarai harga sahaja).
@@ -15,7 +15,7 @@ const CategoryCard = ({ category }) => {
         {category.items.map((item) => (
           <div key={item.name} className="gc-price-row">
             <span className="gc-price-row__name">{item.name}</span>
-            <span className="gc-price-row__price">{rm(item.price)}</span>
+            <span className="gc-price-row__price"><Harga nilai={item.price} /></span>
           </div>
         ))}
       </div>

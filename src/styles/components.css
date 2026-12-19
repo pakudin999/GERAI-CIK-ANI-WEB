@@ -871,3 +871,146 @@ body::before { display: none; }
   .ubi-hero { grid-template-columns: minmax(0, 1fr) 132px; }
   .ubi-hero .ubi-foto { width: 132px; }
 }
+
+/* ---------- Ringan ----------
+   Paling banyak dua lapisan kabur pada satu masa: jalur kategori ATAU bar total, dan bar bawah. */
+.gc-pills.gc-pills--sticky {
+  top: 8px; margin-inline: 0; padding: 4px; border-radius: var(--r-pill);
+  background: var(--kaca); -webkit-backdrop-filter: var(--kaca-kabur); backdrop-filter: var(--kaca-kabur);
+  border: 1px solid var(--kaca-tepi); box-shadow: var(--kaca-kilat);
+}
+.gc-pills--sticky .gc-pill:not(.is-active) { background: none; border-color: transparent; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
+.gc-pills--sticky .gc-pill.is-active { -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: var(--kaca-kilat); }
+@media (min-width: 768px) { .gc-pills.gc-pills--sticky { top: calc(var(--header-h) + 8px); } }
+@media (max-width: 767.98px) { body::after { display: none; } }
+@supports not ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) { .gc-pills.gc-pills--sticky { background: var(--bg-2); } }
+@media (prefers-reduced-transparency: reduce) { .gc-pills.gc-pills--sticky { background: var(--bg-2); -webkit-backdrop-filter: none; backdrop-filter: none; } }
+
+/* ---------- Gerakan halus (transform dan opacity sahaja) ---------- */
+img { transition: opacity .28s ease-out; }
+img.foto-tunggu { opacity: 0; }
+.jual-jubin__foto, .menu-foto, .menu-baris__foto, .ubi-foto, .majlis-foto { background-color: var(--bg-3); }
+.jual-jubin { transition: transform .22s var(--fx-ease); }
+@media (max-width: 767.98px) {
+  /* Penanda kaca yang meluncur ke tab dipilih */
+  html body .bottom-nav::before {
+    content: ""; position: absolute; top: 5px; bottom: 5px; left: 5px; width: calc((100% - 18px) / 3); border-radius: var(--r-pill);
+    background: rgba(255, 255, 255, .16); box-shadow: var(--kaca-kilat);
+    transform: translateX(calc(var(--ke, 0) * (100% + 4px))); transition: transform .34s cubic-bezier(.3, 1.25, .5, 1);
+  }
+  html body .bottom-nav__item { position: relative; }
+  html body .bottom-nav__item.is-active:not(.bottom-nav__item--order) { background: none; box-shadow: none; }
+  .dah-tukar .bottom-nav__item.is-active svg { animation: fx-manja .34s var(--fx-ease); }
+}
+@keyframes fx-manja { 40% { transform: translateY(-2px) scale(1.12); } }
+/* Gambar banner Menu mengecil sedikit bila masuk skrin. Pelayar yang gerakkan, bukan JavaScript. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .menu-foto img { animation: fx-banner linear both; animation-timeline: view(); animation-range: entry 0% cover 45%; }
+  }
+}
+@keyframes fx-banner { from { transform: scale(1.08); } to { transform: none; } }
+
+/* ---------- Rasa macam app: tiada zoom cubit, tiada pilih teks ---------- */
+html { touch-action: pan-x pan-y; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+input, textarea, select { -webkit-user-select: text; user-select: text; }
+img { -webkit-user-drag: none; }
+button, a, label { touch-action: manipulation; }
+
+/* ---------- Gambar di page Order ---------- */
+.order-foto { flex: none; display: block; width: 44px; height: 44px; border-radius: 10px; object-fit: cover; background-color: var(--bg-3); }
+.gc-accordion__trigger { gap: 12px; }
+.gc-price-row--order.order-baris { display: grid; grid-template-columns: 48px minmax(0, 1fr) auto; column-gap: 12px; row-gap: 0; align-items: center; }
+.order-baris .order-foto { grid-row: 1 / 3; width: 48px; height: 48px; }
+.order-baris .gc-price-row__name { grid-column: 2; align-self: end; line-height: 1.25; }
+.order-baris .gc-price-row__price { grid-column: 2; grid-row: 2; align-self: start; text-align: left; margin: 0; }
+.order-baris .gc-qty { grid-column: 3; grid-row: 1 / 3; }
+.majlis-baris { display: grid; grid-template-columns: 56px minmax(0, 1fr); column-gap: 12px; row-gap: 6px; align-items: center; }
+.majlis-baris .order-foto { grid-row: 1 / 3; width: 56px; height: 56px; }
+
+/* ---------- Butang berlogo: WhatsApp, Waze, Google Maps ---------- */
+.butang-logo {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 0 14px; border-radius: var(--r-pill);
+  background: var(--kaca-isi); border: 1px solid var(--kaca-tepi); box-shadow: var(--kaca-kilat);
+  color: var(--text); font-size: .875rem; font-weight: 700; line-height: 1; text-decoration: none; white-space: nowrap; font-variant-numeric: tabular-nums;
+  transition: transform .18s var(--fx-ease);
+}
+.butang-logo svg { flex: none; }
+.butang-logo:active { transform: scale(.97); }
+.butang-logo:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.kaki__peta { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.kaki .kaki__tajuk + .butang-logo { margin-top: 6px; }
+.kepala-kiri { min-width: 0; }
+.gc-header .gc-brand { min-height: 0; }
+.kepala-waktu { flex-direction: row; gap: 6px; text-align: left; font-size: .75rem; }
+@media (max-width: 379.98px) { .kepala-waktu span:first-child { display: none; } .gc-header .butang-logo { padding: 0 12px; } }
+@media (min-width: 768px) { .gc-nav { margin-left: auto; } }
+
+/* ---------- Badge harga ---------- */
+.harga {
+  display: inline-flex; align-items: stretch; overflow: hidden; vertical-align: middle; border-radius: 7px;
+  background: var(--kaca-isi); color: var(--text); font-size: .875rem; font-weight: 700; line-height: 22px;
+  font-variant-numeric: tabular-nums; white-space: nowrap;
+}
+.harga__rm { padding: 0 6px; background: var(--pink-500); color: var(--on-accent); font-size: .6875rem; font-weight: 800; letter-spacing: .02em; }
+.harga__angka { padding: 0 8px 0 7px; }
+#homePage .jual-jubin__harga { display: flex; align-items: center; gap: 6px; margin-top: 4px; font-size: .8125rem; }
+#homePage .jual-jubin__harga .harga { font-size: .8125rem; line-height: 20px; }
+#menuPage .menu-baris .gc-price-row__price, .order-baris .gc-price-row__price { margin-top: 4px; line-height: 1; }
+.gc-pkg__price { display: inline-flex; align-items: center; }
+.gc-tier-list > li { align-items: center; }
+.gc-tier-list > li.is-current .harga { box-shadow: 0 0 0 2px var(--pink-300); }
+@media (max-width: 379.98px) { #homePage .jual-jubin__harga { flex-wrap: wrap; gap: 2px 6px; } }
+@media (max-width: 767.98px) { .gc-tier-list { flex-wrap: wrap; } .gc-tier-list > li { justify-content: flex-start; gap: 8px; } }
+
+/* ---------- Kotak isian dan dropdown ---------- */
+.gc-field { gap: 8px; }
+.gc-field__label { color: var(--text); }
+.gc-input, .gc-textarea, .pilih__rupa {
+  min-height: 50px; padding: 12px 14px; border: 1px solid rgba(255, 255, 255, .14); border-radius: 12px; background: rgba(0, 0, 0, .26);
+}
+.gc-input:hover, .gc-textarea:hover { border-color: rgba(255, 255, 255, .26); }
+.gc-input:focus, .gc-textarea:focus, .pilih__asli:focus-visible + .pilih__rupa {
+  border-color: var(--pink-300); box-shadow: 0 0 0 3px rgba(247, 157, 214, .18); background: rgba(0, 0, 0, .34);
+}
+.gc-textarea { display: block; min-height: 84px; resize: none; line-height: 1.45; }
+input[type="date"].gc-input { display: flex; align-items: center; text-align: left; color-scheme: dark; }
+input[type="date"].gc-input::-webkit-date-and-time-value { text-align: left; }
+input[type="number"].gc-input { -moz-appearance: textfield; appearance: textfield; }
+.gc-input::-webkit-inner-spin-button, .gc-input::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+.gc-input-prefix__tag { border-color: rgba(255, 255, 255, .14); background: var(--pink-500); color: var(--on-accent); font-size: .875rem; }
+
+.pilih { position: relative; }
+.pilih__asli { position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%; opacity: 0; font-size: 16px; cursor: pointer; }
+.pilih__asli option { background: var(--bg-2); color: var(--text); }
+.pilih__rupa { display: flex; align-items: center; gap: 10px; padding: 8px 10px 8px 14px; box-sizing: border-box; }
+.pilih__nama { flex: 1; min-width: 0; font-weight: 600; line-height: 1.3; }
+.pilih__rupa.is-kosong .pilih__nama { color: var(--text-2); font-weight: 400; }
+.pilih__rupa .harga { flex: none; }
+.pilih__panah { flex: none; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--kaca-isi); box-shadow: var(--kaca-kilat); }
+input[type="date"].gc-input::-webkit-calendar-picker-indicator { margin-left: auto; }
+
+/* Baris Order di telefon: nama penuh di atas, harga dan butang tambah di bawah */
+@media (max-width: 479.98px) {
+  .order-baris .gc-price-row__name { grid-column: 2 / 4; }
+  .order-baris .gc-price-row__price { align-self: center; margin-top: 0; }
+  .order-baris .gc-qty { grid-row: 2; }
+}
+@media (max-width: 379.98px) {
+  .gc-price-row--order.order-baris { grid-template-columns: 40px minmax(0, 1fr) auto; column-gap: 8px; }
+  .order-baris .order-foto { width: 40px; height: 40px; }
+  .order-baris .gc-qty { gap: 0; }
+  .order-baris .gc-qty__btn { width: 40px; min-width: 40px; height: 40px; min-height: 40px; }
+  .kaki { grid-template-columns: minmax(0, 1fr) auto; gap: 16px 12px; }
+  .kaki .butang-logo { padding: 0 10px; gap: 6px; font-size: .8125rem; }
+  .jual-butang .gc-btn { padding-inline: 8px; font-size: .875rem; }
+  #menuPage .menu-baris .gc-price-row__name { font-size: .875rem; }
+}
+@media (max-width: 379.98px) {
+  .order-baris .harga { font-size: .8125rem; }
+  .order-baris .harga__rm { padding: 0 4px; }
+  .order-baris .harga__angka { padding: 0 5px; }
+  .order-baris .gc-qty .gc-qty__value { min-width: 22px; width: 22px; }
+  .gc-accordion__panel { padding: 0 8px 4px; }
+}

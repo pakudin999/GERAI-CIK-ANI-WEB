@@ -58,11 +58,15 @@
   /* Ilustrasi ubi lambung (warna goreng keemasan) */
   --ubi-kilau: #FFF3D6; --ubi-terang: #FFD98A; --ubi-emas: #EE9B35; --ubi-gelap: #A4531A;
 
+  /* Warna rasmi logo luar */
+  --logo-wa: #25D366; --logo-waze: #33CCFF;
+  --logo-g-merah: #EA4335; --logo-g-biru: #4285F4; --logo-g-biru-tua: #1A73E8; --logo-g-kuning: #FBBC04; --logo-g-hijau: #34A853;
+
   /* Kaca (gaya iPhone): terapung atas kandungan / duduk dalam kad / tepi berkilat */
   --kaca: rgba(34, 18, 54, 0.62); --kaca-isi: rgba(255, 255, 255, 0.10); --kaca-tepi: rgba(255, 255, 255, 0.20);
   --kaca-pink: rgba(201, 32, 143, 0.78);
   --kaca-kilat: inset 0 1px 0 rgba(255, 255, 255, 0.28), inset 0 -1px 0 rgba(255, 255, 255, 0.06);
-  --kaca-kabur: blur(18px) saturate(1.7);
+  --kaca-kabur: blur(12px) saturate(1.5);
 
   /* Jarak */
   --s-1: 4px; --s-2: 8px; --s-3: 16px; --s-4: 24px; --s-5: 40px;

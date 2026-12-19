@@ -117,36 +117,10 @@ body::after {
 }
 
 /* ---------------------------------------------------------
-   3. ANIMASI MASUK (staggered, sekali sahaja)
-   Cara guna:
-   - Auto: anak terus .gc-page, anak .gc-hero, kad menu/pakej/info dalam
-     .gc-stack.
-   - Manual: tambah .fx-in pada elemen, dan style="--i:N" untuk giliran.
-     Varian: .fx-in--fade (opacity sahaja), .fx-in--scale.
-   - fill-mode "backwards" sahaja: lepas habis elemen kembali ke keadaan
-     biasa (tiada transform kekal yang boleh ganggu anak position:fixed).
+   3. ANIMASI MASUK: satu gerakan pendek untuk seluruh page, hanya bila
+   tukar page. Bukaan pertama tiada animasi supaya terus nampak.
    --------------------------------------------------------- */
-.fx-in,
-.gc-page > *,
-.gc-hero > *,
-.gc-stack > .gc-menu-card,
-.gc-stack > .gc-pkg,
-.gc-stack > .gc-info-card {
-  animation: fx-rise 0.5s var(--fx-ease) backwards;
-  animation-delay: calc(var(--i, 0) * var(--fx-step));
-}
-.fx-in--fade { animation-name: fx-fade; }
-.fx-in--scale { animation-name: fx-scale-in; }
-
-/* Giliran auto (maksimum 8, lepas tu sama supaya tak menunggu lama) */
-.gc-page > :nth-child(1), .gc-hero > :nth-child(1), .gc-stack > :nth-child(1) { --i: 0; }
-.gc-page > :nth-child(2), .gc-hero > :nth-child(2), .gc-stack > :nth-child(2) { --i: 1; }
-.gc-page > :nth-child(3), .gc-hero > :nth-child(3), .gc-stack > :nth-child(3) { --i: 2; }
-.gc-page > :nth-child(4), .gc-hero > :nth-child(4), .gc-stack > :nth-child(4) { --i: 3; }
-.gc-page > :nth-child(5), .gc-hero > :nth-child(5), .gc-stack > :nth-child(5) { --i: 4; }
-.gc-page > :nth-child(6), .gc-hero > :nth-child(6), .gc-stack > :nth-child(6) { --i: 5; }
-.gc-page > :nth-child(7), .gc-hero > :nth-child(7), .gc-stack > :nth-child(7) { --i: 6; }
-.gc-page > :nth-child(n + 8), .gc-hero > :nth-child(n + 8), .gc-stack > :nth-child(n + 8) { --i: 7; }
+.dah-tukar .gc-page { animation: fx-rise 0.26s var(--fx-ease) backwards; }
 
 /* ---------------------------------------------------------
    4. HOVER / ACTIVE RINGAN (transform sahaja)
@@ -374,7 +348,7 @@ body::after {
    8. KEYFRAMES (semua transform / opacity sahaja)
    --------------------------------------------------------- */
 @keyframes fx-rise {
-  from { opacity: 0; transform: translate3d(0, 14px, 0); }
+  from { opacity: 0; transform: translate3d(0, 8px, 0); }
   to   { opacity: 1; transform: translate3d(0, 0, 0); }
 }
 @keyframes fx-fade {

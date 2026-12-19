@@ -1,4 +1,4 @@
-import React, { useState, useCallback } from 'react';
+import React, { useState, useCallback, useEffect } from 'react';
 import { Page } from './data/constants.js';
 import Header from './components/Header.jsx';
 import Footer from './components/Footer.jsx';
@@ -7,11 +7,14 @@ import Home from './pages/Home.jsx';
 import Menu from './pages/Menu.jsx';
 import Booking from './pages/Booking.jsx';
 import UbiLambung from './pages/UbiLambung.jsx';
+import { mulaWeb } from './lib/foto.js';
 
 const App = () => {
   const [currentPage, setCurrentPage] = useState(Page.Home);
   const [pilihan, setPilihan] = useState({}); // pilihan untuk halaman Order: { tab, kategori }
+  useEffect(() => { mulaWeb(); }, []);
   const onNavigate = useCallback((page, opts = {}) => {
+    document.documentElement.classList.add('dah-tukar'); // animasi masuk hanya bila tukar page
     window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
     setPilihan(opts);
     setCurrentPage(page);

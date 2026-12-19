@@ -1,7 +1,9 @@
 import React from 'react';
 import { KUMPULAN } from '../data/kumpulan.js';
-import { rm } from '../lib/money.js';
-import { ikonKategori, IkonKembang } from '../icons';
+import Harga from './Harga.jsx';
+import { GAMBAR_ITEM, GAMBAR_WAKIL } from '../data/gambar.js';
+import { fotoHalus } from '../lib/foto.js';
+import { IkonKembang } from '../icons';
 import QtyStepper from './QtyStepper.jsx';
 
 // Senarai kategori boleh buka/tutup + item boleh tambah/kurang (Order Biasa).
@@ -9,7 +11,6 @@ const CategoryAccordion = ({ categories, openId, onToggle, orderItems, quantityK
   <div className="gc-stack gc-stack--sm">
     {categories.map((cat) => {
       const open = openId === cat.id;
-      const Ikon = ikonKategori(cat.id);
       const panelId = `acc-panel-${cat.id}`;
       const kumpulan = KUMPULAN.find((k) => k.kategori[0].id === cat.id); // kategori pertama dalam kumpulan bawa tajuk
       return (
@@ -23,16 +24,17 @@ const CategoryAccordion = ({ categories, openId, onToggle, orderItems, quantityK
             aria-controls={panelId}
             onClick={() => onToggle(cat.id)}
           >
-            <Ikon size={28} className="gc-ico gc-menu-card__icon" />
+            <img className="order-foto" src={GAMBAR_WAKIL[cat.id]} width="48" height="48" alt="" decoding="async" ref={fotoHalus} />
             <span>{cat.name}</span>
             <IkonKembang size={22} className="gc-ico gc-accordion__chev" />
           </button>
           {open && (
             <div id={panelId} className="gc-accordion__panel">
               {cat.items.map((item) => (
-                <div key={item.name} className="gc-price-row gc-price-row--order">
+                <div key={item.name} className="gc-price-row gc-price-row--order order-baris">
+                  <img className="order-foto" src={GAMBAR_ITEM[item.name]} width="48" height="48" alt="" decoding="async" ref={fotoHalus} />
                   <span className="gc-price-row__name">{item.name}</span>
-                  <span className="gc-price-row__price">{rm(item.price)}</span>
+                  <span className="gc-price-row__price"><Harga nilai={item.price} /></span>
                   <QtyStepper
                     name={item.name}
                     value={orderItems[item.name]?.quantity}

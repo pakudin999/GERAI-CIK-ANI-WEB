@@ -21,6 +21,7 @@ const BarBawah = ({ page, onNavigate }) => {
   return (
     <nav
       className="bottom-nav"
+      style={{ '--ke': ITEMS.findIndex((i) => i.page === (page === Page.Ubi ? Page.Menu : page)) }}
       aria-label={copy.nav.aria}
     >
       {ITEMS.map(({ page: p, label, Ikon }) => {

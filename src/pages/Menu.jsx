@@ -3,7 +3,8 @@ import { MENU_CATEGORIES } from '../data/constants.js';
 import { KUMPULAN } from '../data/kumpulan.js';
 import { GAMBAR_KATEGORI, GAMBAR_ITEM } from '../data/gambar.js';
 import { copy } from '../data/copy.js';
-import { rm } from '../lib/money.js';
+import Harga from '../components/Harga.jsx';
+import { fotoHalus, SAIZ_BANNER } from '../lib/foto.js';
 import { ikonKategori } from '../icons';
 
 // Halaman Menu: senarai harga sahaja. Pill kategori di atas untuk lompat terus ke kategori.
@@ -64,7 +65,8 @@ const Menu = ({ kategoriMula = null }) => {
                   <img
                     src={foto.kecil}
                     srcSet={`${foto.kecil} 800w, ${foto.besar} 1280w`}
-                    sizes="(min-width: 768px) 460px, 100vw"
+                    sizes={SAIZ_BANNER}
+                    ref={fotoHalus}
                     width="800" height="446" alt="" decoding="async"
                     loading={category.id === 'cendol' ? 'eager' : 'lazy'}
                     style={{ objectPosition: foto.pos }}
@@ -83,7 +85,7 @@ const Menu = ({ kategoriMula = null }) => {
                         : <Ikon size={22} />}
                     </span>}
                     <span className="gc-price-row__name">{item.name}</span>
-                    <span className="gc-price-row__price">{rm(item.price)}</span>
+                    <span className="gc-price-row__price"><Harga nilai={item.price} /></span>
                   </div>
                 ))}
               </div>

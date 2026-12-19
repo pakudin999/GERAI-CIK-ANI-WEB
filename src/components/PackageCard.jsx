@@ -1,5 +1,5 @@
 import React from 'react';
-import { rm } from '../lib/money.js';
+import Harga from './Harga.jsx';
 import { IkonSemak } from '../icons';
 
 // Pakej ubi lambung (Order Majlis): tekan untuk pilih / buang.
@@ -16,7 +16,7 @@ const PackageCard = ({ pkg, selected, onToggle }) => (
     </span>
     <span className="gc-pkg__price">
       {selected ? <IkonSemak size={18} className="gc-ico" style={{ display: 'inline-block', verticalAlign: '-3px', marginRight: 6 }} /> : null}
-      {rm(pkg.price)}
+      <Harga nilai={pkg.price} />
     </span>
   </button>
 );

@@ -1,9 +1,10 @@
 import React from 'react';
 import { Page, MENU_CATEGORIES, MAJLIS_UBI_PACKAGES } from '../data/constants.js';
 import { copy } from '../data/copy.js';
-import { rm } from '../lib/money.js';
+import Harga from '../components/Harga.jsx';
+import { fotoHalus } from '../lib/foto.js';
 import { IkonMajlis, IkonUbi, IkonTopping } from '../icons';
-import { GAMBAR_HOME, GAMBAR_ITEM } from '../data/gambar.js';
+import { GAMBAR_HOME, GAMBAR_HOME_KECIL, GAMBAR_ITEM } from '../data/gambar.js';
 
 // Halaman detail ubi lambung. Harga dan nama set datang terus dari constants.js.
 const UbiLambung = ({ onNavigate }) => {
@@ -23,7 +24,8 @@ const UbiLambung = ({ onNavigate }) => {
             </button>
           </div>
         </div>
-        <img className="ubi-seni ubi-foto" src={GAMBAR_HOME.ubi} width="640" height="640" alt={C.name} decoding="async" />
+        <img className="ubi-seni ubi-foto" src={GAMBAR_HOME_KECIL.ubi}
+          srcSet={`${GAMBAR_HOME_KECIL.ubi} 360w, ${GAMBAR_HOME.ubi} 640w`} sizes="(min-width: 768px) 240px, 132px" ref={fotoHalus} width="640" height="640" alt={C.name} decoding="async" />
       </section>
 
       <section className="gc-card" aria-labelledby="ubi-harga">
@@ -35,7 +37,7 @@ const UbiLambung = ({ onNavigate }) => {
           <div key={item.name} className="gc-price-row menu-baris">
             <span className="menu-baris__foto"><img src={GAMBAR_ITEM[item.name]} width="44" height="44" alt="" loading="lazy" decoding="async" /></span>
             <span className="gc-price-row__name ubi-nama">{item.name}</span>
-            <span className="gc-price-row__price">{rm(item.price)}</span>
+            <span className="gc-price-row__price"><Harga nilai={item.price} /></span>
           </div>
         ))}
         <button type="button" onClick={order} className="gc-btn gc-btn--primary gc-btn--block ubi-jarak">{C.ctaOrder}</button>
@@ -69,7 +71,7 @@ const UbiLambung = ({ onNavigate }) => {
               {pkg.name}
               <span className="gc-price-row__sub">{pkg.description}</span>
             </span>
-            <span className="gc-price-row__price">{rm(pkg.price)}</span>
+            <span className="gc-price-row__price"><Harga nilai={pkg.price} /></span>
           </div>
         ))}
         <button type="button" onClick={() => onNavigate(Page.Booking, { tab: 'majlis' })} className="gc-btn gc-btn--secondary gc-btn--block ubi-jarak">{C.ctaEvent}</button>

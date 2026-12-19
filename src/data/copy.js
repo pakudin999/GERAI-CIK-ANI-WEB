@@ -20,6 +20,11 @@ export const copy = {
     booking: 'Order',
   },
 
+  hubungi: {
+    mesej: 'Hi, saya dari website. Saya nak order.',
+    waAria: (no) => `WhatsApp ${no}`,
+  },
+
   home: {
     pill: 'Fresh • Sedap • Mesra Keluarga', // KUNCI
     h1Line1: 'Selamat datang ke',
@@ -133,8 +138,8 @@ export const copy = {
     cendolTitle: 'Set cendol',
     phQty: (minQty) => `Kuantiti set (min ${minQty})`,
     belowMin: (minQty) => `Minimum ${minQty} set. Tambah lagi ya.`,
-    tierRange: (min, max, price) => `${min}-${max} set: RM ${price}`,
-    tierUp: (min, price) => `${min} set ke atas: RM ${price}`,
+    tierRange: (min, max) => `${min}-${max} set`,
+    tierUp: (min) => `${min} set ke atas`,
     freebie: (minQty) => `Order ${minQty} set ke atas: pulut percuma`,
     ubiTitle: 'Pakej ubi lambung',
     ubiPromo: 'Semua pakej ubi lambung dapat topping coklat percuma!',
