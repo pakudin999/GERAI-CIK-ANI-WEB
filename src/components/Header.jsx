@@ -14,7 +14,7 @@ const Header = ({ page, onNavigate }) => (
   <header className="gc-header">
     <div className="gc-header__inner">
       <a
-        href="/"
+        href={import.meta.env.BASE_URL}
         className="gc-brand"
         onClick={(e) => { e.preventDefault(); onNavigate(Page.Home); }}
       >
