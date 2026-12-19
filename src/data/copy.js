@@ -101,12 +101,9 @@ export const copy = {
     phNotes: 'Nota tambahan (contoh: landmark, no. rumah)',
     zoneTitle: 'Pilih zon delivery',
     submit: 'Confirm order',
-    submitBusy: 'Tengah siapkan invois...',
     submitDone: 'Siap! Check WhatsApp',
-    submitError: 'Alamak, invois tak jadi. Cuba lagi.',
-    submitErrorBtn: 'Tak jadi, cuba lagi',
     // Untuk fasa seterusnya (OrderBar / toast / sub butang):
-    submitSub: 'Hantar ke WhatsApp dan download invois PDF',
+    submitSub: 'Order terus masuk WhatsApp kami',
     zoneHint: 'Pilih zon dulu, baru boleh Confirm order',
     barHintDone: 'Dah lengkap, boleh confirm',
     barHintMissing: (first) => `Kurang: ${first}`,
@@ -134,6 +131,44 @@ export const copy = {
     close: 'Tutup',
   },
 
+  admin: {
+    cap: 'Admin',
+    loginTajuk: 'Login admin',
+    password: 'Password',
+    masuk: 'Login',
+    semak: 'Tengah semak...',
+    keluar: 'Logout',
+    buatTajuk: 'Buat resit PDF',
+    cara: 'Tekan link resit dalam WhatsApp order, atau copy mesej order tu dan paste kat sini.',
+    tampal: 'Mesej order dari WhatsApp',
+    buka: 'Buka order',
+    tiadaLink: 'Link resit tak jumpa. Copy satu mesej penuh, jangan tinggal bahagian bawah.',
+    lain: 'Buat resit order lain',
+    ralat: {
+      salah: 'Password salah. Cuba lagi.',
+      had: 'Dah banyak kali salah. Tunggu 15 minit, lepas tu cuba lagi.',
+      setup: 'Password admin belum di-setup di Vercel.',
+      rangkaian: 'Tak dapat sambung. Check internet dan cuba lagi.',
+    },
+  },
+
+  // Isi order dalam page admin
+  resit: {
+    tarikh: 'Tarikh order',
+    jam: 'Jam order',
+    tarikhMajlis: 'Tarikh majlis',
+    nota: 'Nota',
+    peta: 'Buka peta',
+    percuma: 'percuma pulut',
+    kongsi: 'Share resit',
+    download: 'Download resit PDF',
+    sedia: 'Tengah siapkan resit...',
+    gagal: 'Alamak, resit tak jadi. Refresh page ni dan cuba lagi.',
+    beza: (asal, kini) => `Semak dulu: jumlah dalam order ${asal}, tapi ikut harga menu sekarang ${kini}.`,
+    rosakTajuk: 'Link resit tak lengkap',
+    rosak: 'Buka semula link penuh dari mesej WhatsApp order tu.',
+  },
+
   majlis: {
     cendolTitle: 'Set cendol',
     phQty: (minQty) => `Kuantiti set (min ${minQty})`,
@@ -157,11 +192,8 @@ export const copy = {
     depositInputLabel: 'Deposit (kalau ada)',
     phDeposit: '0.00',
     submit: 'Minta sebut harga',
-    submitBusy: 'Tengah siapkan sebut harga...',
     submitDone: 'Siap! Check WhatsApp',
-    submitError: 'Alamak, sebut harga tak jadi. Cuba lagi.',
-    submitErrorBtn: 'Tak jadi, cuba lagi',
-    submitSub: 'Hantar ke WhatsApp dan download sebut harga PDF',
+    submitSub: 'Terus masuk WhatsApp kami',
     incomplete: 'Pilih set cendol atau pakej ubi, lepas tu isi semua yang ada tanda *',
     barHintDone: 'Dah lengkap, boleh minta sebut harga',
   },
@@ -171,108 +203,107 @@ export const copy = {
 // Mesej WhatsApp
 // ----------------------------------------------------------------------------
 
-// customer: { name, phone, address, notes }
-// items: [{ name, quantity, price }], zone: { location, fee }, isPickup: boolean
-export const waDelivery = ({ customer, items, zone, isPickup, total, notes }) => {
-  let n = 1;
-  let list = items
-    .map(({ name, quantity, price }) => `${n++}. ${name} (x${quantity}) — RM ${(price * quantity).toFixed(2)}`)
-    .join('\n');
-  const zoneLabel = isPickup ? 'Pickup sendiri' : `Delivery (${zone.location})`;
-  list += `\n\n${zoneLabel}: RM ${zone.fee.toFixed(2)}`;
-
-  return `
-*Order baru - Gerai Cik Ani*
+// o: order dari lib/order.js. Link: peta (alamat pelanggan), resit (untuk owner).
+const kepala = (tajuk, masa) => `*${tajuk} - Gerai Cik Ani*
 ABC CENDOL & UBI LAMBUNG BUS STAND TAMAN KOTA MASAI
 ${LINE}
+${masa}`;
+
+const kaki = ({ peta, resit }) => `*Lokasi di Google Maps:*
+${peta}
+
+*Resit (admin sahaja):*
+${resit}`;
+
+export const waDelivery = (o, { masa, ...link }) => {
+  const c = o.customer;
+  const rm = (n) => `RM ${n.toFixed(2)}`;
+  return `
+${kepala('Order baru', `*Tarikh:* ${masa}`)}
+
 *Maklumat pelanggan*
-Nama: ${customer.name}
-Phone: ${customer.phone}
-Alamat: ${customer.address}
+Nama: ${c.name.trim()}
+Phone: ${c.phone.trim()}
+Alamat: ${c.address.trim()}
 
 *Order*
-${list}
-${LINE}
-*Total: RM ${total.toFixed(2)}*
+${o.items.map((i, n) => `${n + 1}. ${i.name}\n    ${i.quantity} x ${rm(i.price)} = *${rm(i.price * i.quantity)}*`).join('\n')}
 
-*Nota:*
-${notes || 'Tiada'}
+Subtotal: ${rm(o.subtotal)}
+${o.isPickup ? 'Pickup sendiri' : `Delivery (${o.zone.location})`}: ${rm(o.zone.fee)}
+${LINE}
+*TOTAL: ${rm(o.total)}*
+${LINE}
+
+*Nota:* ${c.notes?.trim() || 'Tiada'}
+
+${kaki(link)}
 
 Thanks! Boleh hantar QR code untuk bayar ya.
 Kalau lambat reply, saya call ya.`.trim();
 };
 
-// items: [{ name, quantity, price, description? }]  (description ada untuk pakej ubi)
-// freebies: [nama item]  (cendol >= ambang freebie)
-// deposit: string mentah dari input (kosong = tiada)
-export const waMajlis = ({ customer, items, freebies, total, deposit, balance, eventDateText }) => {
-  let n = 1;
-  const list = items
-    .map(({ name, quantity, price, description }) => {
-      if (description) {
-        return `${n++}. ${name}: ${description} — RM ${price.toFixed(2)}`;
-      }
-      return `${n++}. ${name} (x${quantity} set) @ RM ${price.toFixed(2)}/set — RM ${(price * quantity).toFixed(2)}`;
-    })
-    .join('\n');
-
-  const freebieNotes = freebies.map((name) => `• ${name}: pulut percuma`).join('\n');
-
+export const waMajlis = (o, { masa, tarikhMajlis, ...link }) => {
+  const c = o.customer;
+  const rm = (n) => `RM ${n.toFixed(2)}`;
+  const baris = (i) => (i.description ? `${i.description} = *${rm(i.price)}*` : `${i.quantity} set x ${rm(i.price)} = *${rm(i.price * i.quantity)}*${i.percuma ? '\n    Percuma pulut' : ''}`);
   return `
-*Order Majlis - Gerai Cik Ani*
-${LINE}
+${kepala('Order Majlis', `*Tarikh order:* ${masa}\n*Tarikh majlis:* ${tarikhMajlis}`)}
+
 *Maklumat pelanggan*
-Nama: ${customer.name}
-Phone: ${customer.phone}
-Alamat majlis: ${customer.address}
-Tarikh majlis: ${eventDateText}
+Nama: ${c.name.trim()}
+Phone: ${c.phone.trim()}
+Alamat majlis: ${c.address.trim()}
 
 *Order*
-${list}
-
-${freebieNotes ? `*Percuma:*\n${freebieNotes}\n` : ''}
+${o.items.map((i, n) => `${n + 1}. ${i.name}\n    ${baris(i)}`).join('\n')}
 ${LINE}
-*Total: RM ${total.toFixed(2)}*
-${deposit ? `*Deposit: RM ${parseFloat(deposit).toFixed(2)}*\n*Baki: RM ${balance.toFixed(2)}*\n` : ''}
+*TOTAL: ${rm(o.total)}*${o.deposit ? `\nDeposit: ${rm(o.deposit)}\n*BAKI: ${rm(o.balance)}*` : ''}
+${LINE}
+
+${kaki(link)}
+
 Thanks! Tolong semak dan confirm balik ya.`.trim();
 };
 
 // ----------------------------------------------------------------------------
-// Label PDF (Latin-1 sahaja: tiada em dash, tiada emoji)
+// Label PDF (invois dan sebut harga)
 // ----------------------------------------------------------------------------
 
 export const pdfLabels = {
   delivery: {
-    brand: 'Gerai Cik Ani', // KUNCI
     sub: 'ABC & Ubi Lambung', // KUNCI
     title: 'INVOIS',
-    to: 'UNTUK:',
-    number: 'NO. INVOIS:',
-    date: 'TARIKH:',
-    head: ['#', 'Item', 'Qty', 'Harga/unit', 'Total'],
-    subtotal: 'Subtotal:',
-    delivery: 'Delivery:',
-    pickup: 'Pickup sendiri:',
-    total: 'TOTAL:',
-    payTitle: 'Cara bayar:',
-    payNote: 'Kami akan WhatsApp QR code untuk bayar.',
+    to: 'Untuk',
+    date: 'Tarikh order',
+    time: 'Jam order',
+    address: 'Alamat',
+    notes: 'Nota',
+    items: 'Order',
+    subtotal: 'Subtotal',
+    delivery: 'Delivery',
+    pickup: 'Pickup sendiri',
+    total: 'Total',
+    noteTitle: 'Cara bayar',
+    note: 'Kami akan WhatsApp QR code untuk bayar.',
     thanks: 'Terima kasih, jumpa lagi!',
   },
   majlis: {
-    brand: 'Gerai Cik Ani', // KUNCI
     sub: 'Order Majlis',
     title: 'SEBUT HARGA',
-    to: 'UNTUK:',
-    addressPrefix: 'Alamat majlis: ',
-    number: 'NO. SEBUT HARGA:',
-    date: 'TARIKH:',
-    eventDate: 'TARIKH MAJLIS:',
+    to: 'Untuk',
+    date: 'Tarikh order',
+    time: 'Jam order',
+    address: 'Alamat majlis',
+    eventDate: 'Tarikh majlis',
     noDate: '-',
-    head: ['#', 'Item', 'Qty (set)', 'Harga/unit', 'Total'],
-    total: 'TOTAL:',
-    deposit: 'DEPOSIT:',
-    balance: 'BAKI:',
-    noteTitle: 'Nota:',
+    items: 'Order majlis',
+    unit: 'set',
+    freebie: 'Percuma pulut',
+    total: 'Total',
+    deposit: 'Deposit',
+    balance: 'Baki',
+    noteTitle: 'Nota',
     note: 'WhatsApp kami untuk confirm order dan bayar deposit.',
     thanks: 'Terima kasih sebab pilih Gerai Cik Ani!',
   },

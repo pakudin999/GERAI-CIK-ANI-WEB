@@ -3,11 +3,7 @@ import { copy } from '../data/copy.js';
 import { IkonAmaran } from '../icons';
 
 // Butang hantar. Bila borang belum lengkap, butang kekal nampak (aria-disabled) dan sebab papar di bawah.
-const SubmitArea = ({ isValid, status, labels, sub, incompleteContent, errorText }) => {
-  let text = labels.submit;
-  if (status === 'generating') text = labels.busy;
-  else if (status === 'done') text = labels.done;
-  else if (status === 'error') text = labels.error;
+const SubmitArea = ({ isValid, status, labels, sub, incompleteContent }) => {
   const blocked = !isValid;
   return (
     <div className="gc-stack gc-stack--sm">
@@ -15,17 +11,11 @@ const SubmitArea = ({ isValid, status, labels, sub, incompleteContent, errorText
         type={blocked ? 'button' : 'submit'}
         disabled={!blocked && status !== 'idle'}
         aria-disabled={blocked || undefined}
-        aria-busy={status === 'generating' || undefined}
-        className={`gc-btn gc-btn--hero gc-btn--block${status === 'generating' ? ' is-busy' : ''}`}
+        className="gc-btn gc-btn--hero gc-btn--block"
       >
-        {text}
+        {status === 'done' ? labels.done : labels.submit}
       </button>
-      {status === 'error' ? (
-        <p className="gc-note gc-note--warn" role="alert">
-          <IkonAmaran size={18} className="gc-ico" />
-          <span>{errorText}</span>
-        </p>
-      ) : blocked ? (
+      {blocked ? (
         <p className="gc-note gc-note--warn" role="status">
           <IkonAmaran size={18} className="gc-ico" />
           <span>{incompleteContent}</span>
@@ -64,8 +54,7 @@ export const DeliveryForm = ({ details, onChange, onSubmit, zoneSlot, isValid, s
         <SubmitArea
           isValid={isValid}
           status={status}
-          labels={{ submit: C.submit, busy: C.submitBusy, done: C.submitDone, error: C.submitErrorBtn }}
-          errorText={C.submitError}
+          labels={{ submit: C.submit, done: C.submitDone }}
           sub={C.submitSub}
           incompleteContent={<>{C.missingPrefix} <strong>{missing.join(', ')}</strong></>}
         />
@@ -107,8 +96,7 @@ export const MajlisForm = ({ details, onChange, onSubmit, deposit, onDepositChan
         <SubmitArea
           isValid={isValid}
           status={status}
-          labels={{ submit: C.submit, busy: C.submitBusy, done: C.submitDone, error: C.submitErrorBtn }}
-          errorText={C.submitError}
+          labels={{ submit: C.submit, done: C.submitDone }}
           sub={C.submitSub}
           incompleteContent={C.incomplete}
         />

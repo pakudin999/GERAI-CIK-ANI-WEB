@@ -1,8 +1,8 @@
 import React, { useState, useMemo, useRef, useEffect } from 'react';
-import { MENU_CATEGORIES, DELIVERY_OPTIONS, PICKUP_OPTION } from '../data/constants.js';
+import { MENU_CATEGORIES, DELIVERY_OPTIONS } from '../data/constants.js';
 import { copy, waDelivery } from '../data/copy.js';
 import { sumItems } from '../lib/money.js';
-import { generateDeliveryPdf } from '../lib/pdf.js';
+import { jam, orderDelivery, pautanPeta, pautanResit, tarikh } from '../lib/order.js';
 import { sendToWhatsApp } from '../lib/whatsapp.js';
 import { IkonMenu, IkonAmaran } from '../icons';
 import NotesModal from '../components/NotesModal.jsx';
@@ -21,7 +21,7 @@ const BookingDelivery = ({ active = true, kategoriMula = null }) => {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [pendingDelivery, setPendingDelivery] = useState(null);
   const [missing, setMissing] = useState([]);
-  const [pdfStatus, setPdfStatus] = useState('idle');
+  const [status, setStatus] = useState('idle');
   const [quantityKey, setQuantityKey] = useState(0);
   const [toastMsg, setToastMsg] = useState('');
   const toastTimer = useRef(null);
@@ -92,32 +92,22 @@ const BookingDelivery = ({ active = true, kategoriMula = null }) => {
     setCustomerDetails((prev) => ({ ...prev, [name]: value }));
   };
 
-  const handleCombinedAction = async (e) => {
+  const handleCombinedAction = (e) => {
     e.preventDefault();
     if (!isFormValid) return;
 
-    setPdfStatus('generating');
-    try {
-      await generateDeliveryPdf(orderItems, customerDetails, deliveryOption, totalAmount);
-      setPdfStatus('done');
-      resetTimer.current = setTimeout(() => setPdfStatus('idle'), 4000);
-    } catch (error) {
-      // PDF gagal: papar ralat sekejap, lepas tu boleh cuba lagi. WhatsApp tak dibuka.
-      setPdfStatus('error');
-      resetTimer.current = setTimeout(() => setPdfStatus('idle'), 4000);
-      return;
-    }
-
-    const items = Object.entries(orderItems).map(([name, { quantity, price }]) => ({ name, quantity, price }));
-    const text = waDelivery({
+    const order = orderDelivery({
       customer: customerDetails,
-      items,
+      items: Object.entries(orderItems).map(([name, { quantity, price }]) => ({ name, quantity, price })),
       zone: deliveryOption,
-      isPickup: deliveryOption.location === PICKUP_OPTION.location,
-      total: totalAmount,
-      notes: customerDetails.notes,
     });
-    sendToWhatsApp(text);
+    sendToWhatsApp(waDelivery(order, {
+      masa: `${tarikh(order.waktu)}, ${jam(order.waktu)}`,
+      peta: pautanPeta(customerDetails.address),
+      resit: pautanResit(order),
+    }));
+    setStatus('done');
+    resetTimer.current = setTimeout(() => setStatus('idle'), 4000);
   };
 
   const itemCount = Object.values(orderItems).reduce((sum, it) => sum + (Number(it.quantity) || 0), 0);
@@ -140,7 +130,7 @@ const BookingDelivery = ({ active = true, kategoriMula = null }) => {
 
   // Butang bar ditekan masa belum lengkap: bawa pelanggan ke medan pertama yang kurang.
   const handleBlocked = () => {
-    if (pdfStatus !== 'idle') return;
+    if (status !== 'idle') return;
     if (missing.length > 0) {
       setToastMsg(`${copy.delivery.missingPrefix} ${missing.join(', ')}`);
       clearTimeout(toastTimer.current);
@@ -154,18 +144,10 @@ const BookingDelivery = ({ active = true, kategoriMula = null }) => {
     return scrollAndFocus(field);
   };
 
-  // Hantar borang guna handler sedia ada (PDF dulu, lepas tu WhatsApp).
+  // Hantar borang guna handler sedia ada.
   const handleBarConfirm = () => {
     asideRef.current?.querySelector('form')?.requestSubmit();
   };
-
-  const barCta = pdfStatus === 'generating' ? copy.delivery.submitBusy
-    : pdfStatus === 'done' ? copy.delivery.submitDone
-    : pdfStatus === 'error' ? copy.delivery.submitErrorBtn
-    : copy.delivery.submit;
-  const statusText = pdfStatus === 'done' ? copy.delivery.submitDone
-    : pdfStatus === 'error' ? copy.delivery.submitError
-    : '';
 
   return (
     <>
@@ -200,20 +182,19 @@ const BookingDelivery = ({ active = true, kategoriMula = null }) => {
             onChange={handleInputChange}
             onSubmit={handleCombinedAction}
             isValid={isFormValid}
-            status={pdfStatus}
+            status={status}
             missing={missing}
           />
         </div>
       </div>
-      <div className="gc-sr-only" role="status" aria-live="polite">{statusText}</div>
+      <div className="gc-sr-only" role="status" aria-live="polite">{status === 'done' ? copy.delivery.submitDone : ''}</div>
       <BarTroli
         visible={barVisible}
         count={itemCount}
         total={totalAmount}
         hint={isFormValid ? copy.delivery.barHintDone : copy.delivery.barHintMissing(missing[0])}
-        ctaLabel={barCta}
-        disabled={!isFormValid || pdfStatus !== 'idle'}
-        busy={pdfStatus === 'generating'}
+        ctaLabel={status === 'done' ? copy.delivery.submitDone : copy.delivery.submit}
+        disabled={!isFormValid || status !== 'idle'}
         onConfirm={handleBarConfirm}
         onBlocked={handleBlocked}
       />

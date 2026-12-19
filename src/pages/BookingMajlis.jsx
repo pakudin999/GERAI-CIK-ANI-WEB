@@ -1,9 +1,9 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useRef, useEffect } from 'react';
 import { MAJLIS_CENDOL_ITEMS, MAJLIS_UBI_PACKAGES, MAJLIS_FREEBIE_MIN_QTY } from '../data/constants.js';
 import { GAMBAR_MAJLIS, GAMBAR_SET, GAMBAR_WAKIL } from '../data/gambar.js';
 import { copy, waMajlis } from '../data/copy.js';
 import { getPriceForQuantity, sumItems } from '../lib/money.js';
-import { generateMajlisPdf } from '../lib/pdf.js';
+import { jam, orderMajlis, pautanPeta, pautanResit, tarikh } from '../lib/order.js';
 import { fotoHalus } from '../lib/foto.js';
 import { sendToWhatsApp } from '../lib/whatsapp.js';
 import { IkonInfo, IkonSemak, IkonAmaran } from '../icons';
@@ -18,7 +18,9 @@ const BookingMajlis = () => {
   const [qtyDrafts, setQtyDrafts] = useState({}); // nilai yang ditaip (string), asing dari orderItems
   const [customerDetails, setCustomerDetails] = useState({ name: '', phone: '', address: '', eventDate: '' });
   const [deposit, setDeposit] = useState('');
-  const [pdfStatus, setPdfStatus] = useState('idle');
+  const [status, setStatus] = useState('idle');
+  const resetTimer = useRef(null);
+  useEffect(() => () => clearTimeout(resetTimer.current), []);
 
   const totalAmount = useMemo(() => sumItems(orderItems), [orderItems]);
 
@@ -74,39 +76,24 @@ const BookingMajlis = () => {
     setCustomerDetails((prev) => ({ ...prev, [name]: value }));
   };
 
-  const handleCombinedAction = async (e) => {
+  const handleCombinedAction = (e) => {
     e.preventDefault();
     if (!isFormValid) return;
 
-    setPdfStatus('generating');
-    try {
-      await generateMajlisPdf(orderItems, customerDetails, totalAmount, deposit, customerDetails.eventDate);
-      setPdfStatus('done');
-      setTimeout(() => setPdfStatus('idle'), 4000);
-    } catch (error) {
-      setPdfStatus('error');
-      setTimeout(() => setPdfStatus('idle'), 4000);
-      return;
-    }
-
-    const items = Object.entries(orderItems).map(([name, { quantity, price }]) => {
-      const ubiPkg = MAJLIS_UBI_PACKAGES.find((p) => p.name === name);
-      return { name, quantity, price, description: ubiPkg ? ubiPkg.description : undefined };
-    });
-    const freebies = Object.entries(orderItems)
-      .filter(([name, { quantity }]) => MAJLIS_CENDOL_ITEMS.find((i) => i.name === name) && quantity >= MAJLIS_FREEBIE_MIN_QTY)
-      .map(([name]) => name);
-
-    const text = waMajlis({
+    const order = orderMajlis({
       customer: customerDetails,
-      items,
-      freebies,
-      total: totalAmount,
+      items: Object.entries(orderItems).map(([name, { quantity, price }]) => ({ name, quantity, price })),
       deposit,
-      balance,
-      eventDateText: new Date(customerDetails.eventDate).toLocaleDateString('ms-MY', { day: 'numeric', month: 'long', year: 'numeric' }),
+      eventDate: customerDetails.eventDate,
     });
-    sendToWhatsApp(text);
+    sendToWhatsApp(waMajlis(order, {
+      masa: `${tarikh(order.waktu)}, ${jam(order.waktu)}`,
+      tarikhMajlis: new Date(customerDetails.eventDate).toLocaleDateString('ms-MY', { day: 'numeric', month: 'long', year: 'numeric' }),
+      peta: pautanPeta(customerDetails.address),
+      resit: pautanResit(order),
+    }));
+    setStatus('done');
+    resetTimer.current = setTimeout(() => setStatus('idle'), 4000);
   };
 
   const C = copy.majlis;
@@ -201,7 +188,7 @@ const BookingMajlis = () => {
           deposit={deposit}
           onDepositChange={(e) => setDeposit(e.target.value)}
           isValid={isFormValid}
-          status={pdfStatus}
+          status={status}
         />
       </div>
     </div>

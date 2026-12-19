@@ -34,7 +34,10 @@ const Footer = () => {
             <a className="butang-logo" href={urlWhatsApp} target="_blank" rel="noopener noreferrer"><LogoWhatsApp />{nomborPapar}</a>
           </div>
         </div>
-        <p className="kaki__hak" suppressHydrationWarning>{copy.brand.rights(new Date().getFullYear())} {copy.brand.sub}</p>
+        <div className="kaki__hak kaki__bawah">
+          <p suppressHydrationWarning>{copy.brand.rights(new Date().getFullYear())} {copy.brand.sub}</p>
+          <a className="kaki__admin" href="#admin">{copy.admin.cap}</a>
+        </div>
       </div>
     </footer>
   );

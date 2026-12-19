@@ -14,7 +14,6 @@ import { rm } from '../lib/money.js';
 //   ctaLabel   teks butang (cth copy.delivery.submit)
 //   onConfirm  fungsi bila butang ditekan
 //   disabled   butang kunci (cth belum lengkap / sedang proses)
-//   busy       true bila tengah proses (aria-busy)
 //   label      override label total (lalai copy.delivery.totalLabel)
 //   visible    lalai true; parent set false bila cart kosong
 // Bar sembunyi bila keyboard buka. Ikon cart melantun bila count bertambah
@@ -30,7 +29,6 @@ const BarTroli = ({
   ctaLabel,
   onConfirm,
   disabled = false,
-  busy = false,
   label,
   visible = true,
   countLabel,
@@ -71,10 +69,9 @@ const BarTroli = ({
       <div className="order-bar__action">
         <button
           type="button"
-          className={`gc-btn gc-btn--hero gc-btn--block${busy ? ' is-busy' : ''}`}
+          className="gc-btn gc-btn--hero gc-btn--block"
           onClick={disabled ? onBlocked : onConfirm}
           aria-disabled={disabled || undefined}
-          aria-busy={busy || undefined}
         >
           {ctaLabel || copy.delivery.submit}
         </button>
