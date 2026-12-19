@@ -1,0 +1,103 @@
+/* TOKEN reka bentuk Gerai Cik Ani: dark mode, dark pink + purple diraja.
+   Sumber tunggal untuk warna, jarak, radius, bayang, tipografi dan gerakan.
+   Hex hanya boleh duduk dalam fail ni. Komponen guna nama variable sahaja.
+   Kontras dah diuji (kontras.py): teks >= 4.5:1, komponen UI >= 3:1. */
+
+:root {
+  color-scheme: dark;
+
+  /* Latar 3+1 tingkat */
+  --bg-0: #0C0614;   /* halaman */
+  --bg-1: #150B22;   /* kad, bar bawah, header */
+  --bg-2: #1F1133;   /* kad naik, sheet, input */
+  --bg-3: #2A1845;   /* hover / dipilih */
+  --overlay: rgba(8, 3, 14, 0.72);
+  --bar-solid: #150B22;   /* OrderBar / BottomNav, 100% solid supaya kandungan tak nampak tembus */
+
+  /* Pink (magenta / fuchsia dalam) */
+  --pink-50:  #FEF1F9; --pink-100: #FDE2F3; --pink-200: #FBC6E8; --pink-300: #F79DD6;
+  --pink-400: #F05FB9; --pink-500: #C9208F; --pink-600: #A8167A; --pink-700: #8A1366;
+  --pink-800: #6E1052; --pink-900: #520C3E; --pink-950: #330828;
+
+  /* Purple diraja */
+  --purple-50:  #F6F1FF; --purple-100: #EBE0FF; --purple-200: #D8C4FF; --purple-300: #BE9BFA;
+  --purple-400: #A580F2; --purple-500: #8447E0; --purple-600: #6C2FC4; --purple-700: #5524A0;
+  --purple-800: #411C7C; --purple-900: #2E1558; --purple-950: #1A0B38;
+
+  /* Teks */
+  --text:   #F7EEFB;  /* utama */
+  --text-2: #CDB9E0;  /* sekunder */
+  --text-3: #A48FBD;  /* redup (label kecil, placeholder) */
+  --on-accent: #FFFFFF;
+
+  /* Peranan */
+  --accent: var(--pink-500);
+  --accent-press: var(--pink-600);
+  --accent-text: var(--pink-300);     /* pink sebagai teks atas gelap */
+  --price: var(--pink-300);
+  --price-total: var(--pink-200);
+  --line: rgba(216, 196, 255, 0.12);  /* border halus 1px */
+  --line-strong: var(--purple-700);
+  --focus: var(--pink-300);
+
+  /* Status (status sahaja) */
+  --err: #FF8096;
+  --ok: #5FDCA6;
+  --warn: #FFC766;
+
+  /* Gradient (peraturan guna: lihat pelan induk) */
+  --grad-cta: linear-gradient(135deg, var(--pink-500), var(--pink-600));
+  --grad-name: linear-gradient(110deg, var(--pink-300), var(--purple-300));
+  --grad-page: radial-gradient(120% 60% at 85% -10%, rgba(108, 47, 196, 0.32), transparent 60%),
+               radial-gradient(90% 50% at 0% 100%, rgba(201, 32, 143, 0.16), transparent 60%);
+
+  /* Ikon */
+  --icon-a: var(--pink-300);     /* garis */
+  --icon-b: var(--purple-400);   /* isi duotone, opacity .28 */
+
+  /* Jarak */
+  --s-1: 4px; --s-2: 8px; --s-3: 16px; --s-4: 24px; --s-5: 40px;
+
+  /* Radius */
+  --r-input: 12px; --r-card: 16px; --r-pill: 999px;
+
+  /* Bayang (dua tingkat sahaja + glow CTA) */
+  --shadow-card:  0 4px 16px rgba(0, 0, 0, 0.35);
+  --shadow-sheet: 0 12px 40px rgba(0, 0, 0, 0.55);
+  --shadow-bar:   0 -8px 24px rgba(0, 0, 0, 0.35);
+  --glow-cta:     0 8px 24px rgba(201, 32, 143, 0.28);
+
+  /* Saiz */
+  --tap: 48px;  --tap-min: 44px;
+  --header-h: 56px;  --bottom-nav-h: 60px;  --order-bar-h: 64px;
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-top: env(safe-area-inset-top, 0px);
+
+  /* Tipografi */
+  --font: "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --fs-body: 1rem;      /* 16px, line-height 1.5 */
+  --fs-sm: 0.875rem;    /* 14px */
+  --fs-xs: 0.75rem;     /* 12px, eyebrow sahaja */
+  --fs-h1: clamp(1.75rem, 7.5vw, 3rem);   /* berat 800, letter-spacing -0.02em, line-height 1.1 */
+  --fs-h2: 1.25rem;     /* berat 700 */
+  --fs-price: 1rem;     /* berat 700, tabular-nums */
+  --lh-body: 1.5;
+  --lh-tight: 1.1;
+  --ls-h1: -0.02em;
+  --ls-eyebrow: 0.14em;
+
+  /* Gerakan (transform / opacity sahaja; dimatikan bila prefers-reduced-motion) */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --dur-fast: 200ms;
+  --dur-base: 300ms;
+  --dur-slow: 400ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --dur-fast: 0.01ms;
+    --dur-base: 0.01ms;
+    --dur-slow: 0.01ms;
+  }
+}

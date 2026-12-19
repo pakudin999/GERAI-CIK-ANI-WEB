@@ -1,0 +1,28 @@
+/* Reset ringkas (ganti preflight Tailwind) + sedikit utiliti susun atur. */
+*, *::before, *::after { box-sizing: border-box; }
+html { line-height: 1.5; font-family: var(--gc-font, system-ui, sans-serif); }
+body, h1, h2, h3, h4, h5, h6, p, figure, blockquote, dl, dd, ul, ol { margin: 0; }
+ul, ol { padding: 0; list-style: none; }
+h1, h2, h3, h4, h5, h6 { font-size: inherit; font-weight: inherit; }
+img, svg, video, canvas { display: block; }
+img, video { max-width: 100%; height: auto; }
+button, input, select, textarea { font: inherit; color: inherit; margin: 0; }
+button { background: transparent; border: 0; padding: 0; cursor: pointer; }
+a { color: inherit; text-decoration: inherit; }
+table { border-collapse: collapse; }
+[hidden] { display: none !important; }
+
+/* Susun atur app */
+.gc-app { display: flex; flex-direction: column; min-height: 100vh; }
+.gc-app__main { flex-grow: 1; }
+.gc-center { text-align: center; }
+.gc-measure { max-width: 36rem; margin-left: auto; margin-right: auto; }
+.gc-pills--sticky { position: sticky; top: 0; z-index: 20; padding-top: .5rem; padding-bottom: .5rem; }
+.gc-menu-card { scroll-margin-top: 8rem; }
+@media (min-width: 768px) {
+  .gc-hide-md { display: none; }
+  .gc-pills--sticky { top: var(--header-h); }
+}
+@media (min-width: 1024px) {
+  .gc-sticky-lg { position: sticky; top: 7rem; }
+}

@@ -1,0 +1,483 @@
+/* =========================================================
+   effects.css - Jabatan Reka Bentuk (kesan visual + gerakan)
+   Gerai Cik Ani: dark plum, dark pink + purple diraja.
+
+   Peraturan fail ni:
+   - Animasi HANYA transform + opacity (GPU). Tiada animasi width/height/
+     box-shadow/filter. Tiada backdrop-filter. Tiada gambar raster.
+   - Semua gerakan mati bila prefers-reduced-motion (bahagian paling bawah).
+   - Yang jalan terus: latar berlapis (statik), grain, hero glow (sekali),
+     animasi masuk (sekali), hover/active. Yang berterusan hanya skeleton
+     dan butang sibuk (.is-busy). Shimmer CTA terhad 3 kali.
+   - Warna ikut token dalam tokens.css. Triplet RGB di bawah ialah nilai
+     token yang sama (pink-500 dan purple-600), sebab alpha tak boleh
+     pakai hex. Kalau token tukar, tukar baris-baris ni sahaja.
+   ========================================================= */
+
+:root {
+  --fx-pink: 201, 32, 143;          /* = --pink-500 */
+  --fx-pink-soft: 240, 95, 185;     /* = --pink-400 */
+  --fx-purple: 108, 47, 196;        /* = --purple-600 */
+  --fx-purple-soft: 132, 71, 224;   /* = --purple-500 */
+  --fx-ease: cubic-bezier(0.22, 0.9, 0.3, 1);
+  --fx-ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --fx-step: 60ms; /* jarak stagger antara item */
+}
+
+/* ---------------------------------------------------------
+   1. LATAR BERLAPIS (statik, tiada blur, tiada animasi)
+   body::before = aurora / orb (4 radial-gradient)
+   body::after  = grain halus (corak SVG vektor, satu jubin 160px)
+   Dua-dua position:fixed, z-index negatif, tak boleh diklik.
+   Grain juga jadi dither supaya gradient gelap tak nampak berjalur
+   (banding) di skrin telefon.
+   Nota: kalau .app atau wrapper lain letak latar penuh, aurora
+   akan tertutup. Biar wrapper lutsinar.
+   --------------------------------------------------------- */
+/* Asas dark. */
+html { background: var(--bg-0); color-scheme: dark; }
+body {
+  position: relative;
+  isolation: isolate; /* lapisan -1 kekal dalam body */
+  background: var(--bg-0);
+  color: var(--text);
+  font-family: var(--font);
+  font-size: var(--fs-body);
+  line-height: var(--lh-body);
+  -webkit-font-smoothing: antialiased;
+}
+
+body::before,
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: -1;
+}
+
+body::before {
+  background:
+    radial-gradient(62% 38% at 90% -6%, rgba(var(--fx-purple), 0.36), transparent 70%),
+    radial-gradient(48% 30% at -8% 34%, rgba(var(--fx-pink), 0.16), transparent 70%),
+    radial-gradient(70% 42% at 108% 72%, rgba(var(--fx-purple-soft), 0.16), transparent 70%),
+    radial-gradient(64% 38% at 12% 106%, rgba(var(--fx-pink), 0.2), transparent 70%);
+}
+
+body::after {
+  opacity: 0.055;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .9 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size: 160px 160px;
+}
+
+/* Orb tambahan (pilihan, tak dipakai secara lalai): letak
+   <i class="fx-orb fx-orb--pink" aria-hidden="true"></i> dalam bekas
+   position:relative. Statik. Tambah .fx-drift kalau nak hanyut
+   perlahan (transform sahaja). */
+.fx-orb {
+  position: absolute;
+  width: 70vmin;
+  height: 70vmin;
+  max-width: 520px;
+  max-height: 520px;
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: -1;
+}
+.fx-orb--pink {
+  background: radial-gradient(circle at 50% 50%, rgba(var(--fx-pink), 0.34), transparent 68%);
+}
+.fx-orb--purple {
+  background: radial-gradient(circle at 50% 50%, rgba(var(--fx-purple), 0.4), transparent 68%);
+}
+.fx-drift {
+  will-change: transform;
+  animation: fx-drift 26s ease-in-out infinite alternate;
+}
+
+/* ---------------------------------------------------------
+   2. HERO GLOW (pendar statik, masuk sekali sahaja)
+   Hero ialah satu-satunya tempat glow besar. Glow CTA ada di bahagian 6.
+   --------------------------------------------------------- */
+/* Latar hero (gradient pink + purple) dan garis halus sudah ada dalam
+   components.css (.gc-hero). Di sini cuma pendar belakang ilustrasi. */
+/* Ilustrasi hero: pendar lembut di belakang (opacity sahaja) */
+.gc-hero__art {
+  isolation: isolate; /* position:absolute dah ditetapkan dalam components.css */
+}
+.gc-hero__art::before {
+  content: "";
+  position: absolute;
+  inset: 4%;
+  z-index: -1;
+  border-radius: 50%;
+  pointer-events: none;
+  background: radial-gradient(circle at 50% 55%, rgba(var(--fx-pink-soft), 0.28), transparent 70%);
+  animation: fx-glow-in 1.3s var(--fx-ease) 0.2s both;
+}
+
+/* ---------------------------------------------------------
+   3. ANIMASI MASUK (staggered, sekali sahaja)
+   Cara guna:
+   - Auto: anak terus .gc-page, anak .gc-hero, kad menu/pakej/info dalam
+     .gc-stack.
+   - Manual: tambah .fx-in pada elemen, dan style="--i:N" untuk giliran.
+     Varian: .fx-in--fade (opacity sahaja), .fx-in--scale.
+   - fill-mode "backwards" sahaja: lepas habis elemen kembali ke keadaan
+     biasa (tiada transform kekal yang boleh ganggu anak position:fixed).
+   --------------------------------------------------------- */
+.fx-in,
+.gc-page > *,
+.gc-hero > *,
+.gc-stack > .gc-menu-card,
+.gc-stack > .gc-pkg,
+.gc-stack > .gc-info-card {
+  animation: fx-rise 0.5s var(--fx-ease) backwards;
+  animation-delay: calc(var(--i, 0) * var(--fx-step));
+}
+.fx-in--fade { animation-name: fx-fade; }
+.fx-in--scale { animation-name: fx-scale-in; }
+
+/* Giliran auto (maksimum 8, lepas tu sama supaya tak menunggu lama) */
+.gc-page > :nth-child(1), .gc-hero > :nth-child(1), .gc-stack > :nth-child(1) { --i: 0; }
+.gc-page > :nth-child(2), .gc-hero > :nth-child(2), .gc-stack > :nth-child(2) { --i: 1; }
+.gc-page > :nth-child(3), .gc-hero > :nth-child(3), .gc-stack > :nth-child(3) { --i: 2; }
+.gc-page > :nth-child(4), .gc-hero > :nth-child(4), .gc-stack > :nth-child(4) { --i: 3; }
+.gc-page > :nth-child(5), .gc-hero > :nth-child(5), .gc-stack > :nth-child(5) { --i: 4; }
+.gc-page > :nth-child(6), .gc-hero > :nth-child(6), .gc-stack > :nth-child(6) { --i: 5; }
+.gc-page > :nth-child(7), .gc-hero > :nth-child(7), .gc-stack > :nth-child(7) { --i: 6; }
+.gc-page > :nth-child(n + 8), .gc-hero > :nth-child(n + 8), .gc-stack > :nth-child(n + 8) { --i: 7; }
+
+/* ---------------------------------------------------------
+   4. HOVER / ACTIVE RINGAN (transform sahaja)
+   Hover hanya pada peranti yang betul-betul ada tetikus,
+   supaya tak "tersangkut" lepas tap di telefon.
+   --------------------------------------------------------- */
+.gc-btn,
+.gc-icon-btn,
+.gc-qty__btn,
+.gc-nav__item,
+.gc-tabs__btn,
+.bottom-nav__item,
+.gc-zone-option,
+.gc-pkg,
+.gc-menu-card,
+.gc-accordion__trigger {
+  transition: transform 0.18s var(--fx-ease), background-color 0.2s, border-color 0.2s, color 0.2s;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.gc-btn:active,
+.gc-icon-btn:active,
+.gc-qty__btn:active,
+.gc-nav__item:active,
+.gc-tabs__btn:active,
+.bottom-nav__item:active {
+  transform: scale(0.97);
+}
+.gc-zone-option:active,
+.gc-pkg:active,
+.gc-accordion__trigger:active {
+  transform: scale(0.99);
+}
+.gc-btn[aria-disabled="true"]:active,
+.gc-btn:disabled:active {
+  transform: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .gc-btn:hover,
+  .gc-icon-btn:hover {
+    transform: translateY(-1px);
+  }
+  .gc-btn:active:hover,
+  .gc-icon-btn:active:hover {
+    transform: scale(0.97);
+  }
+  .gc-btn[aria-disabled="true"]:hover,
+  .gc-btn:disabled:hover {
+    transform: none;
+  }
+  .gc-menu-card:hover,
+  .gc-pkg:hover,
+  .gc-zone-option:hover {
+    transform: translateY(-2px);
+  }
+  .gc-pkg:active:hover,
+  .gc-zone-option:active:hover {
+    transform: scale(0.99);
+  }
+}
+
+/* ---------------------------------------------------------
+   5. SKELETON (loading) - sheen bergerak guna transform sahaja
+   Guna: <div class="gc-skeleton" style="height:16px"></div>
+   Varian: .gc-skeleton--line (baris teks), .gc-skeleton--card, .gc-skeleton--circle
+   --------------------------------------------------------- */
+.gc-skeleton {
+  position: relative;
+  overflow: hidden;
+  background: var(--bg-2);
+  border-radius: var(--r-input, 12px);
+  min-height: 1em;
+  isolation: isolate;
+}
+.gc-skeleton::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  transform: translateX(-100%);
+  background: linear-gradient(
+    100deg,
+    transparent 0%,
+    rgba(var(--fx-purple-soft), 0.2) 40%,
+    rgba(var(--fx-pink-soft), 0.16) 55%,
+    transparent 100%
+  );
+  animation: fx-sheen 1.5s ease-in-out infinite;
+}
+.gc-skeleton--line { height: 0.875rem; border-radius: 6px; }
+.gc-skeleton--card { height: 120px; border-radius: var(--r-card, 16px); }
+.gc-skeleton--circle { width: 40px; height: 40px; border-radius: 50%; }
+.gc-skeleton--line + .gc-skeleton--line { margin-top: 8px; }
+
+/* ---------------------------------------------------------
+   6. BUTANG UTAMA: glow CTA + shimmer
+   - Glow: --glow-cta (bayang statik, bukan animasi)
+   - Shimmer: jalur cahaya melintas, 3 kali selepas halaman siap,
+     lepas tu senyap. Bila .is-busy (tengah proses), shimmer jalan
+     berterusan sebagai tanda sedang kerja.
+   Pelan induk: glow + gradient CTA hanya pada hero CTA dan Confirm
+   order di OrderBar, jadi selector terhad kepada dua tempat tu
+   (+ .gc-btn--glow kalau perlu manual).
+   --------------------------------------------------------- */
+.gc-btn--hero,
+.gc-btn--glow {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  box-shadow: var(--glow-cta);
+}
+.gc-btn--hero::before,
+.gc-btn--glow::before,
+.gc-btn--hero::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 60%;
+  z-index: -1;
+  pointer-events: none;
+  transform: translateX(-130%) skewX(-18deg);
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.28), transparent);
+  animation: fx-shimmer 4.5s ease-in-out 1.2s 3 both;
+}
+/* Belum boleh ditekan: tiada glow, tiada shimmer */
+.gc-btn[aria-disabled="true"]::before,
+.gc-btn:disabled::before {
+  display: none;
+}
+.gc-btn[aria-disabled="true"],
+.gc-btn:disabled {
+  box-shadow: none;
+}
+/* Sibuk: shimmer berterusan (spinner ::after kekal dari components.css) */
+.gc-btn.is-busy {
+  overflow: hidden;
+  isolation: isolate;
+}
+.gc-btn.is-busy::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 60%;
+  z-index: -1;
+  pointer-events: none;
+  transform: translateX(-130%) skewX(-18deg);
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.28), transparent);
+  animation: fx-shimmer 1.4s ease-in-out infinite;
+}
+
+/* ---------------------------------------------------------
+   7. GERAKAN KOMPONEN (dipicu oleh Kod)
+   - .fx-bounce : ikon cart melantun bila item masuk.
+                  Picu: tukar `key` pada elemen supaya re-mount.
+   - .fx-pop    : nombor kuantiti pop bila berubah (guna key={value}).
+                  (Alternatif: .is-pop pada .gc-qty__value / .gc-total__amount, dari components.css.)
+   - .gc-zone-box.needs-attention : cincin denyut 3 kali (bukan infinite).
+   - .gc-toast / .gc-modal__* / .gc-accordion__panel : masuk lembut.
+   --------------------------------------------------------- */
+.fx-bounce {
+  animation: fx-bounce 0.5s var(--fx-ease-spring);
+  transform-origin: 50% 70%;
+}
+.fx-pop {
+  display: inline-block;
+  animation: fx-pop 0.28s var(--fx-ease-spring);
+}
+
+.gc-zone-box {
+  position: relative;
+}
+.gc-zone-box.needs-attention::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  border: 2px solid var(--pink-400);
+  pointer-events: none;
+  animation: fx-ring 1.2s ease-out 3 both;
+}
+
+.gc-toast {
+  animation: fx-toast-in 0.28s var(--fx-ease) both;
+}
+.gc-toast.is-leaving {
+  animation: fx-toast-out 0.2s ease-in both;
+}
+
+.gc-modal__overlay {
+  animation: fx-fade 0.2s ease-out both;
+}
+.gc-modal__sheet {
+  animation: fx-sheet-up 0.34s var(--fx-ease) both;
+}
+.gc-modal.is-closing .gc-modal__overlay {
+  animation: fx-fade-out 0.18s ease-in both;
+}
+.gc-modal.is-closing .gc-modal__sheet {
+  animation: fx-sheet-down 0.2s ease-in both;
+}
+@media (min-width: 640px) {
+  .gc-modal__sheet {
+    animation-name: fx-scale-in;
+  }
+  .gc-modal.is-closing .gc-modal__sheet {
+    animation-name: fx-fade-out;
+  }
+}
+
+.gc-accordion__panel {
+  animation: fx-fade 0.26s ease-out both;
+}
+
+/* Bar bawah: peralihan transform bila keyboard buka/tutup
+   (Mobile pegang logik sembunyi, ni cuma peralihan). */
+.order-bar {
+  transition: transform 0.2s var(--fx-ease);
+}
+
+/* ---------------------------------------------------------
+   8. KEYFRAMES (semua transform / opacity sahaja)
+   --------------------------------------------------------- */
+@keyframes fx-rise {
+  from { opacity: 0; transform: translate3d(0, 14px, 0); }
+  to   { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+@keyframes fx-fade {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+@keyframes fx-fade-out {
+  from { opacity: 1; }
+  to   { opacity: 0; }
+}
+@keyframes fx-scale-in {
+  from { opacity: 0; transform: scale(0.96); }
+  to   { opacity: 1; transform: scale(1); }
+}
+@keyframes fx-glow-in {
+  from { opacity: 0; transform: scale(0.9); }
+  to   { opacity: 1; transform: scale(1); }
+}
+@keyframes fx-drift {
+  from { transform: translate3d(-4%, -3%, 0) scale(1); }
+  to   { transform: translate3d(5%, 4%, 0) scale(1.08); }
+}
+@keyframes fx-sheen {
+  from { transform: translateX(-100%); }
+  to   { transform: translateX(100%); }
+}
+/* Jalur cahaya: lalu dalam ~28% pertama kitaran, selebihnya rehat */
+@keyframes fx-shimmer {
+  0%   { transform: translateX(-130%) skewX(-18deg); }
+  28%  { transform: translateX(300%) skewX(-18deg); }
+  100% { transform: translateX(300%) skewX(-18deg); }
+}
+@keyframes fx-bounce {
+  0%   { transform: translateY(0) scale(1); }
+  30%  { transform: translateY(-6px) scale(1.18); }
+  55%  { transform: translateY(0) scale(0.94); }
+  78%  { transform: translateY(-2px) scale(1.05); }
+  100% { transform: translateY(0) scale(1); }
+}
+@keyframes fx-pop {
+  0%   { transform: scale(1); }
+  45%  { transform: scale(1.22); }
+  100% { transform: scale(1); }
+}
+@keyframes fx-ring {
+  0%   { opacity: 0.85; transform: scale(1); }
+  100% { opacity: 0;    transform: scale(1.06); }
+}
+@keyframes fx-toast-in {
+  from { opacity: 0; transform: translate3d(0, 12px, 0) scale(0.98); }
+  to   { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+}
+@keyframes fx-toast-out {
+  from { opacity: 1; transform: translate3d(0, 0, 0); }
+  to   { opacity: 0; transform: translate3d(0, 8px, 0); }
+}
+@keyframes fx-sheet-up {
+  from { opacity: 0.6; transform: translate3d(0, 40px, 0); }
+  to   { opacity: 1;   transform: translate3d(0, 0, 0); }
+}
+@keyframes fx-sheet-down {
+  from { opacity: 1; transform: translate3d(0, 0, 0); }
+  to   { opacity: 0; transform: translate3d(0, 40px, 0); }
+}
+
+/* ---------------------------------------------------------
+   9. PREFERS-REDUCED-MOTION: matikan semua gerakan
+   Elemen terus nampak dalam keadaan akhir (tiada opacity:0 tersangkut).
+   Latar statik, glow statik dan grain kekal sebab tak bergerak.
+   --------------------------------------------------------- */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+  .gc-btn:hover,
+  .gc-btn:active,
+  .gc-icon-btn:hover,
+  .gc-icon-btn:active,
+  .gc-qty__btn:active,
+  .gc-nav__item:active,
+  .gc-tabs__btn:active,
+  .bottom-nav__item:active,
+  .gc-menu-card:hover,
+  .gc-pkg:hover,
+  .gc-pkg:active,
+  .gc-zone-option:hover,
+  .gc-zone-option:active,
+  .gc-accordion__trigger:active {
+    transform: none !important;
+  }
+  /* Tiada gerakan: sembunyi lapisan shimmer/sheen sepenuhnya */
+  .gc-skeleton::after,
+  .gc-btn--hero::before,
+  .gc-btn--glow::before,
+  .gc-btn--hero::before {
+    display: none;
+  }
+  /* Cincin perhatian: kekal nampak sebagai sempadan statik */
+  .gc-zone-box.needs-attention::after {
+    opacity: 0.85;
+  }
+}

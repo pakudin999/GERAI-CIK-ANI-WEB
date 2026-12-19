@@ -1,0 +1,626 @@
+/* ==========================================================================
+   MOBILE.CSS - Jabatan Mobile dan UX
+   Mobile-first (320-430px dulu), lepas tu tablet (>=768px) dan desktop (>=1100px).
+   Guna token dari tokens.css (--tap, --bottom-nav-h, --order-bar-h, --s-*, --r-*)
+   dengan fallback, supaya fail ni tak pecah kalau tokens.css belum siap.
+   Tiada backdrop-filter. Animasi hanya transform/opacity. Tiada hex warna di sini.
+   Nama kelas "kontrak" didokumenkan dalam scratchpad/panduan-mobile.md.
+   ========================================================================== */
+
+/* --- 0. Pembolehubah setempat (fallback kalau token belum ada) ----------- */
+:root {
+  --m-tap: var(--tap, 48px);
+  --m-tap-min: var(--tap-min, 44px);
+  --m-nav-h: var(--bottom-nav-h, 60px);
+  --m-bar-h: var(--order-bar-h, 64px);
+  --m-safe-t: env(safe-area-inset-top, 0px);
+  --m-safe-r: env(safe-area-inset-right, 0px);
+  --m-safe-b: env(safe-area-inset-bottom, 0px);
+  --m-safe-l: env(safe-area-inset-left, 0px);
+  --m-gutter: 16px;          /* jarak tepi skrin (mobile) */
+  --m-col-max: 1120px;       /* lebar maksimum lajur kandungan */
+  --m-read-max: 720px;       /* lebar maksimum bacaan / borang */
+  --m-gap: 12px;             /* jarak antara kad dalam grid */
+  /* Ruang kosong bawah kandungan supaya bar bawah tak tutup item terakhir */
+  --m-bottom-space: calc(var(--m-nav-h) + var(--m-safe-b) + 16px);
+}
+
+/* --- 1. Asas halaman: tiada skrol melintang, skrol licin -------------------- */
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
+  scroll-behavior: smooth;
+  scroll-padding-top: calc(var(--header-h, 56px) + var(--m-safe-t) + 8px);
+  /* Jaring keselamatan sahaja. Punca lebihan lebar kena dibetulkan di komponen. */
+  overflow-x: hidden;
+}
+
+body {
+  min-width: 320px;
+  max-width: 100%;
+  overflow-x: hidden;
+  overscroll-behavior-y: none;        /* tiada bounce pelik / pull-to-refresh tak sengaja */
+  -webkit-overflow-scrolling: touch;
+  padding-left: var(--m-safe-l);
+  padding-right: var(--m-safe-r);
+  /* Kandungan akhir tak tersembunyi di bawah BottomNav */
+  padding-bottom: var(--m-bottom-space);
+}
+
+/* Bila OrderBar muncul (kelas ditambah pada body oleh Struktur), tambah ruang */
+body.has-order-bar {
+  padding-bottom: calc(var(--m-bottom-space) + var(--m-bar-h));
+}
+
+/* Elak media dan blok panjang melebarkan halaman */
+img, video, canvas, picture {
+  max-width: 100%;
+  height: auto;
+}
+svg { max-width: 100%; }
+pre, code, table { max-width: 100%; }
+p, h1, h2, h3, h4, li, td, th, label, button, a {
+  overflow-wrap: break-word;    /* nama menu panjang tak pecah susun atur */
+}
+#root { min-height: 100dvh; max-width: 100%; }
+
+/* Skrol licin dalam bekas yang boleh skrol */
+.list-scroll,
+.scroll-y,
+[data-scroll="y"] {
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+}
+
+/* --- 2. Lajur kandungan (dipusatkan, tak meleret di skrin besar) -------------- */
+.page,
+.app-main,
+.page-wrap {
+  width: 100%;
+  max-width: var(--m-col-max);
+  margin-inline: auto;
+  padding-inline: var(--m-gutter);
+  padding-top: var(--s-3, 16px);
+}
+.page--narrow,
+.col-read {
+  max-width: var(--m-read-max);
+}
+
+/* --- 3. Sasaran sentuh >= 44px (48px untuk tindakan utama) -------------------- */
+button,
+[role="button"],
+a.btn,
+.btn,
+.nav-tab,
+.cta-primary,
+.chip,
+.tab,
+.segment,
+summary {
+  min-height: var(--m-tap-min);
+  touch-action: manipulation;          /* buang delay 300ms dan zum dua-ketuk */
+}
+
+.cta-primary,
+.btn-primary,
+.btn--primary,
+.btn-cta,
+.nav-tab,
+.tab,
+.segment,
+.seg__btn,
+.zone-option,
+.bottom-nav__item,
+.qty-btn,
+.qty__btn,
+.increase-btn,
+.decrease-btn {
+  min-height: var(--m-tap);
+}
+
+/* Butang +/- kuantiti: bulat, 48x48, jarak antara sasaran >= 8px */
+.qty-btn,
+.qty__btn,
+.increase-btn,
+.decrease-btn {
+  min-width: var(--m-tap);
+  width: var(--m-tap);
+  height: var(--m-tap);
+  flex: 0 0 auto;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
+  padding: 0;
+}
+.quantity-display,
+.qty__value,
+.qty-value {
+  min-width: 40px;
+  margin-inline: 4px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Butang ikon sekunder (tutup modal dsb): kotak 44px, ikon kekal kecil */
+.icon-btn,
+.modal-close {
+  min-width: var(--m-tap-min);
+  min-height: var(--m-tap-min);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Pautan kendiri dalam nav/footer pun kena 44px */
+nav a, footer a { min-height: var(--m-tap-min); display: inline-flex; align-items: center; }
+
+/* Fokus nampak jelas untuk papan kekunci / pembaca skrin */
+:focus-visible {
+  outline: 2px solid var(--focus, currentColor);
+  outline-offset: 2px;
+}
+
+/* --- 4. Borang: 16px (iOS tak zum), medan selesa ----------------------------- */
+input,
+select,
+textarea,
+.form-field {
+  font-size: 16px;                     /* WAJIB >=16px. Kurang dari ni iOS zum bila fokus */
+  line-height: 1.4;
+  min-height: var(--m-tap);
+  max-width: 100%;
+  box-sizing: border-box;
+  touch-action: manipulation;
+}
+input:not([type="checkbox"]):not([type="radio"]),
+select,
+textarea,
+.form-field { width: 100%; }
+textarea { min-height: calc(var(--m-tap) * 2); resize: vertical; }
+input[type="checkbox"],
+input[type="radio"] {
+  width: 24px;
+  height: 24px;
+  min-height: 0;
+  flex: 0 0 auto;
+}
+/* Label yang bungkus checkbox/radio: seluruh baris boleh ditekan */
+label:has(> input[type="checkbox"]),
+label:has(> input[type="radio"]) {
+  min-height: var(--m-tap);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+input[type="number"] { -moz-appearance: textfield; appearance: textfield; }
+input[type="number"]::-webkit-outer-spin-button,
+input[type="number"]::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+select { text-overflow: ellipsis; }   /* nama zon panjang tak lebarkan borang */
+/* Medan yang ada ikon di kiri */
+.form-field.pl-10 { padding-left: 2.5rem; }
+/* Autofill Chrome/Safari tak tukar latar jadi putih terang */
+input:-webkit-autofill,
+textarea:-webkit-autofill,
+select:-webkit-autofill {
+  -webkit-text-fill-color: var(--text, inherit);
+  caret-color: var(--text, inherit);
+  transition: background-color 9999s ease-out 0s;
+}
+
+/* --- 5. Header / nav atas (sticky, hormat notch) -------------------------------- */
+.nav-shell,
+.app-header {
+  max-width: var(--m-col-max);
+  margin-inline: auto;
+}
+.app-header {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  min-height: var(--header-h, 56px);
+  padding-top: var(--m-safe-t);
+  padding-inline: var(--m-gutter);
+}
+/* Tab/pill menu atas: skrol melintang dalam bekas sendiri, bukan halaman */
+.tabs-scroll,
+nav .overflow-x-auto {
+  overflow-x: auto;
+  overflow-y: hidden;
+  scroll-snap-type: x proximity;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+  max-width: 100%;
+}
+.tabs-scroll { display: flex; gap: 8px; }
+.tabs-scroll::-webkit-scrollbar,
+nav .overflow-x-auto::-webkit-scrollbar { display: none; }
+.tabs-scroll > *,
+nav .overflow-x-auto > * { scroll-snap-align: start; flex: 0 0 auto; }
+
+/* Segmented tabs (Delivery / Pickup, Order Majlis): bahagi lebar sama rata */
+.segmented,
+.seg,
+[role="tablist"] {
+  display: flex;
+  gap: 8px;
+  max-width: 100%;
+}
+.segmented > *,
+.seg > *,
+[role="tablist"] > * { flex: 1 1 0; min-width: 0; }
+
+/* --- 6. Grid kad menu --------------------------------------------------------- */
+/* Mobile: 1 lajur (kad penuh, mudah baca) -> 2 lajur di tablet -> 3 di desktop */
+.menu-grid,
+.card-grid,
+.category-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--m-gap);
+  width: 100%;
+}
+.menu-grid > *,
+.card-grid > *,
+.category-grid > * { min-width: 0; }   /* penting: elak kad melebarkan grid */
+
+/* Baris item menu: nama kiri (boleh pecah), harga/stepper kanan (tak mengecut) */
+.menu-item,
+.item-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: var(--m-tap);
+}
+.menu-item > :first-child,
+.item-row > :first-child { flex: 1 1 auto; min-width: 0; }
+.menu-item > :last-child,
+.item-row > :last-child { flex: 0 0 auto; }
+
+/* Pilihan zon: satu baris penuh, besar, senang tekan */
+.zone-list { display: grid; gap: 8px; }
+.zone-option {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 10px 14px;
+  text-align: left;
+}
+
+/* Senarai panjang dalam kad tak boleh melebihi skrin telefon */
+.list-scroll { max-height: min(42rem, 60dvh); }
+
+/* --- 7. Bar bawah: BottomNav (sentiasa) + OrderBar (atas BottomNav) ------------ */
+.bottom-nav {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 60;
+  display: flex;
+  align-items: stretch;
+  justify-content: space-around;
+  height: calc(var(--m-nav-h) + var(--m-safe-b));
+  padding-bottom: var(--m-safe-b);
+  padding-left: var(--m-safe-l);
+  padding-right: var(--m-safe-r);
+  transform: translateY(0);
+  transition: transform 220ms ease;
+  will-change: transform;
+}
+.bottom-nav__item {
+  flex: 1 1 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  font-size: var(--fs-xs, 0.75rem);
+  line-height: 1.1;
+}
+
+.order-bar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: calc(var(--m-nav-h) + var(--m-safe-b));   /* duduk DI ATAS BottomNav */
+  z-index: 55;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: var(--m-bar-h);
+  padding: 8px max(var(--m-gutter), var(--m-safe-r)) 8px max(var(--m-gutter), var(--m-safe-l));
+  transform: translateY(0);
+  transition: transform 220ms ease, opacity 220ms ease;
+  will-change: transform;
+}
+.order-bar__info { min-width: 0; flex: 1 1 auto; }
+.order-bar__action { flex: 0 0 auto; min-width: 120px; }
+
+/* Bila keyboard buka (kelas .kb-open pada <html>, ditambah oleh Struktur), sembunyi dua-dua */
+.kb-open .bottom-nav { transform: translateY(calc(100% + var(--m-safe-b))); }
+.kb-open .order-bar {
+  transform: translateY(calc(100% + var(--m-nav-h) + var(--m-safe-b)));
+  opacity: 0;
+  pointer-events: none;
+}
+.kb-open body { padding-bottom: 16px; }
+/* Sandaran CSS tulen (pelayar yang sokong :has) kalau JS belum letak .kb-open */
+@supports selector(:has(*)) {
+  body:has(input:not([type=checkbox]):not([type=radio]):not([type=button]):not([type=submit]):not([type=range]):focus, textarea:focus, select:focus) .bottom-nav {
+    transform: translateY(calc(100% + var(--m-safe-b)));
+  }
+  body:has(input:not([type=checkbox]):not([type=radio]):not([type=button]):not([type=submit]):not([type=range]):focus, textarea:focus, select:focus) .order-bar {
+    transform: translateY(calc(100% + var(--m-nav-h) + var(--m-safe-b)));
+    opacity: 0;
+    pointer-events: none;
+  }
+}
+
+/* Toast: duduk atas bar bawah */
+.toast,
+.toast-host {
+  position: fixed;
+  left: 50%;
+  z-index: 70;
+  bottom: calc(var(--m-nav-h) + var(--m-safe-b) + 12px);
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: calc(100vw - 2 * var(--m-gutter));
+  pointer-events: none;
+}
+body.has-order-bar .toast,
+body.has-order-bar .toast-host { bottom: calc(var(--m-nav-h) + var(--m-bar-h) + var(--m-safe-b) + 12px); }
+
+/* --- 8. Modal / sheet ---------------------------------------------------------- */
+.fixed.inset-0 { overscroll-behavior: contain; }
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  display: flex;
+  align-items: flex-end;               /* mobile: sheet dari bawah */
+  justify-content: center;
+  overscroll-behavior: contain;
+  padding: var(--m-safe-t) var(--m-safe-r) 0 var(--m-safe-l);
+}
+.modal-sheet {
+  width: 100%;
+  max-width: 480px;
+  max-height: 90dvh;                   /* dvh: address bar telefon tak potong */
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+  padding-bottom: calc(16px + var(--m-safe-b));
+  animation: m-sheet-up 260ms ease both;
+}
+/* Modal kotak tengah sedia ada pun tak boleh melebihi skrin */
+.fixed.inset-0 > .relative {
+  max-height: 90dvh;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+}
+@keyframes m-sheet-up {
+  from { transform: translateY(24px); opacity: 0; }
+  to   { transform: translateY(0);    opacity: 1; }
+}
+
+/* --- 9. Jadual kecil: tak boleh lebarkan halaman ----------------------------- */
+.table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; max-width: 100%; }
+
+/* --- 10. Skrin sangat kecil (320-359px) ----------------------------------------- */
+@media (max-width: 359px) {
+  :root { --m-gutter: 12px; --m-gap: 10px; }
+  .order-bar__action { min-width: 108px; }
+  .bottom-nav__item { font-size: 0.6875rem; }   /* 11px: hanya label bar bawah */
+  .qty-btn, .qty__btn, .increase-btn, .decrease-btn {
+    width: var(--m-tap-min);
+    height: var(--m-tap-min);
+    min-width: var(--m-tap-min);
+    min-height: var(--m-tap-min);
+  }
+}
+
+/* --- 11. Telefon besar (>=430px) dan landscape -------------------------------------- */
+@media (min-width: 430px) {
+  :root { --m-gutter: 20px; }
+}
+@media (orientation: landscape) and (max-height: 500px) {
+  .bottom-nav { height: calc(52px + var(--m-safe-b)); }
+  .modal-sheet, .fixed.inset-0 > .relative { max-height: 96dvh; }
+  .list-scroll { max-height: 70dvh; }
+}
+
+/* --- 12. Tablet (>=768px) --------------------------------------------------------------- */
+@media (min-width: 768px) {
+  :root { --m-gutter: 24px; --m-gap: 16px; }
+
+  /* Grid kad: 2 lajur */
+  .menu-grid,
+  .card-grid,
+  .category-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+
+  /* Modal jadi kotak di tengah, bukan sheet bawah */
+  .modal-overlay { align-items: center; padding: var(--m-gutter); }
+  .modal-sheet {
+    max-width: 520px;
+    border-radius: var(--r-card, 16px);
+    padding-bottom: 24px;
+    animation-name: m-pop-in;
+  }
+
+  /* Bar bawah jadi pil terapung di tengah, bukan penuh lebar */
+  .bottom-nav {
+    left: 50%;
+    right: auto;
+    width: min(560px, calc(100vw - 2 * var(--m-gutter)));
+    transform: translateX(-50%);
+    bottom: 12px;
+    height: var(--m-nav-h);
+    padding-bottom: 0;
+    border-radius: var(--r-pill, 999px);
+  }
+  .order-bar {
+    left: 50%;
+    right: auto;
+    width: min(640px, calc(100vw - 2 * var(--m-gutter)));
+    transform: translateX(-50%);
+    bottom: calc(24px + env(safe-area-inset-bottom, 0px));   /* nav bawah tak wujud >=768px */
+    border-radius: var(--r-card, 16px);
+  }
+  .kb-open .bottom-nav { transform: translate(-50%, calc(100% + 24px)); }
+  .kb-open .order-bar { transform: translate(-50%, calc(100% + 48px)); }
+  @supports selector(:has(*)) {
+    body:has(input:not([type=checkbox]):not([type=radio]):not([type=button]):not([type=submit]):not([type=range]):focus, textarea:focus, select:focus) .bottom-nav { transform: translate(-50%, calc(100% + 24px)); }
+    body:has(input:not([type=checkbox]):not([type=radio]):not([type=button]):not([type=submit]):not([type=range]):focus, textarea:focus, select:focus) .order-bar { transform: translate(-50%, calc(100% + var(--m-nav-h) + 48px)); }
+  }
+  body { padding-bottom: calc(var(--m-nav-h) + 32px); }
+  body.has-order-bar { padding-bottom: calc(var(--m-nav-h) + var(--m-bar-h) + 40px); }
+  .toast, .toast-host { bottom: calc(var(--m-nav-h) + 36px); }
+  body.has-order-bar .toast,
+  body.has-order-bar .toast-host { bottom: calc(var(--m-nav-h) + var(--m-bar-h) + 52px); }
+
+  .list-scroll { max-height: min(42rem, 70dvh); }
+
+  /* Borang dua lajur bila ruang cukup */
+  .form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+  .form-grid > .span-2 { grid-column: 1 / -1; }
+}
+@keyframes m-pop-in {
+  from { transform: scale(.96); opacity: 0; }
+  to   { transform: scale(1);   opacity: 1; }
+}
+
+/* --- 13. Desktop (>=1100px): lajur dipusatkan, 3 lajur kad ---------------------------------- */
+@media (min-width: 1100px) {
+  :root { --m-gutter: 32px; }
+  .menu-grid,
+  .card-grid,
+  .category-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+
+  /* Susun atur dua lajur: borang kiri, ringkasan order melekat di kanan */
+  .order-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 380px;
+    gap: 24px;
+    align-items: start;
+  }
+  .order-layout__aside { position: sticky; top: calc(var(--header-h, 56px) + 16px); }
+  .order-bar--mobile-only { display: none; }   /* ringkasan dah nampak di sisi */
+  body.has-order-bar { padding-bottom: calc(var(--m-nav-h) + 32px); }
+}
+
+/* --- 14. Peranti tanpa hover (telefon): buang kesan hover yang melekat ------------------------ */
+@media (hover: none) {
+  .menu-item:hover,
+  .surface-card:hover { transform: none; }
+}
+
+/* --- 15. Kurangkan gerakan ---------------------------------------------------------------------- */
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .bottom-nav, .order-bar { transition: none; }
+  .modal-sheet { animation: none; }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* --- 16. Rupa bar bawah (ikut token Reka, tiada hex) -------------------------------------------
+   Kelas ikut kontrak pelan: .bottom-nav, .order-bar. Komponen: BarBawah.jsx, BarTroli.jsx. */
+.bottom-nav {
+  background: var(--bar-solid, var(--bg-1));
+  border-top: 1px solid var(--line);
+  box-shadow: var(--shadow-bar, none);
+}
+.bottom-nav__item {
+  appearance: none;
+  background: none;
+  border: 0;
+  color: var(--text-3);
+  font: inherit;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.bottom-nav__item svg { flex: 0 0 auto; }
+.bottom-nav__item.is-active { color: var(--pink-300, var(--accent-text)); }
+.bottom-nav__item:focus-visible { outline-offset: -4px; }
+.bottom-nav__label {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.order-bar {
+  background: var(--bar-solid, var(--bg-1));
+  border-top: 1px solid var(--line);
+  box-shadow: var(--shadow-bar, none);
+}
+.order-bar__info { display: flex; align-items: center; gap: 12px; }
+.order-bar__cart {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--m-tap-min);
+  height: var(--m-tap-min);
+  flex: 0 0 auto;
+  color: var(--accent-text, var(--pink-300));
+}
+.order-bar__count {
+  position: absolute;
+  top: 2px;
+  right: 0;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: var(--r-pill, 999px);
+  background: var(--accent);
+  color: var(--on-accent, var(--text));
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 18px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+.order-bar__text { display: flex; flex-direction: column; min-width: 0; line-height: 1.2; }
+.order-bar__label { font-size: 0.8125rem; color: var(--text-2); }
+.order-bar__amount {
+  font-size: 1.25rem;
+  font-weight: 800;
+  color: var(--price-total, var(--pink-200));
+  font-variant-numeric: tabular-nums;
+}
+.order-bar__hint {
+  font-size: 0.8125rem;
+  color: var(--text-3);
+  line-height: 1.25;
+  white-space: normal;
+  overflow-wrap: break-word;
+}
+.order-bar__action .btn { width: 100%; }
+.order-bar__cart.is-bump { animation: m-bump 400ms var(--ease-spring, ease-out); }
+@keyframes m-bump {
+  0%, 100% { transform: scale(1); }
+  40% { transform: scale(1.18); }
+}
+.btn[aria-disabled="true"] { opacity: .55; cursor: not-allowed; }
+
+@media (prefers-reduced-motion: reduce) {
+  .order-bar__cart.is-bump { animation: none; }
+}
