@@ -1,13 +1,12 @@
 import React from 'react';
 import { Page } from '../data/constants.js';
 import { copy } from '../data/copy.js';
-import { TandaJenama, IkonRumah, IkonMenu, IkonTempahan } from '../icons';
 
 // Header: jenama sahaja di mobile (navigasi pakai BarBawah). Tab atas muncul >=768px (CSS gc-nav).
 const TABS = [
-  { page: Page.Home, label: () => copy.nav.home, Ikon: IkonRumah },
-  { page: Page.Menu, label: () => copy.nav.menu, Ikon: IkonMenu },
-  { page: Page.Booking, label: () => copy.nav.booking, Ikon: IkonTempahan },
+  { page: Page.Home, label: () => copy.nav.home },
+  { page: Page.Menu, label: () => copy.nav.menu },
+  { page: Page.Booking, label: () => copy.nav.booking },
 ];
 
 const Header = ({ page, onNavigate }) => (
@@ -18,15 +17,15 @@ const Header = ({ page, onNavigate }) => (
         className="gc-brand"
         onClick={(e) => { e.preventDefault(); onNavigate(Page.Home); }}
       >
-        <TandaJenama size={36} className="gc-ico" />
-        <span className="gc-brand__text">
-          <span className="gc-brand__eyebrow">{copy.brand.eyebrow}</span>
-          <span className="gc-brand__name">{copy.brand.name}</span>
-        </span>
+        <span className="gc-brand__name">{copy.brand.name}</span>
       </a>
+      <p className="kepala-waktu">
+        <span>{copy.home.days}</span>
+        <span>{copy.home.hours}</span>
+      </p>
       <nav className="gc-nav" aria-label={copy.nav.aria}>
-        {TABS.map(({ page: p, label, Ikon }) => {
-          const active = page === p;
+        {TABS.map(({ page: p, label }) => {
+          const active = page === p || (page === Page.Ubi && p === Page.Menu);
           return (
             <button
               key={p}
@@ -35,13 +34,13 @@ const Header = ({ page, onNavigate }) => (
               aria-current={active ? 'page' : undefined}
               onClick={() => onNavigate(p)}
             >
-              <Ikon size={18} className="gc-ico" />
               {label()}
             </button>
           );
         })}
       </nav>
     </div>
+    <div className="kanopi" aria-hidden="true" />
   </header>
 );
 

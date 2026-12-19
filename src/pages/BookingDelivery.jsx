@@ -13,11 +13,11 @@ import { DeliveryForm } from '../components/CustomerForm.jsx';
 import BarTroli from '../components/BarTroli.jsx';
 
 // Order Biasa (delivery / pickup sendiri). Logik sama dengan asal.
-const BookingDelivery = ({ active = true }) => {
+const BookingDelivery = ({ active = true, kategoriMula = null }) => {
   const [orderItems, setOrderItems] = useState({});
   const [deliveryOption, setDeliveryOption] = useState(null);
   const [customerDetails, setCustomerDetails] = useState({ name: '', phone: '', address: '', notes: '' });
-  const [openCategory, setOpenCategory] = useState(null);
+  const [openCategory, setOpenCategory] = useState(kategoriMula);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [pendingDelivery, setPendingDelivery] = useState(null);
   const [missing, setMissing] = useState([]);
@@ -32,6 +32,11 @@ const BookingDelivery = ({ active = true }) => {
   const resetTimer = useRef(null);
 
   useEffect(() => () => clearTimeout(resetTimer.current), []);
+
+  // Datang dari halaman detail: terus tunjuk kategori yang dah dibuka.
+  useEffect(() => {
+    if (kategoriMula) document.getElementById(`acc-panel-${kategoriMula}`)?.scrollIntoView({ block: 'center', behavior: 'instant' });
+  }, [kategoriMula]);
 
   const subTotal = useMemo(() => sumItems(orderItems), [orderItems]);
   const totalAmount = useMemo(() => subTotal + (deliveryOption?.fee || 0), [subTotal, deliveryOption]);

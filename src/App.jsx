@@ -6,20 +6,25 @@ import BarBawah from './components/BarBawah.jsx';
 import Home from './pages/Home.jsx';
 import Menu from './pages/Menu.jsx';
 import Booking from './pages/Booking.jsx';
+import UbiLambung from './pages/UbiLambung.jsx';
 
 const App = () => {
   const [currentPage, setCurrentPage] = useState(Page.Home);
-  const onNavigate = useCallback((page) => {
-    window.scrollTo(0, 0);
+  const [pilihan, setPilihan] = useState({}); // pilihan untuk halaman Order: { tab, kategori }
+  const onNavigate = useCallback((page, opts = {}) => {
+    window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+    setPilihan(opts);
     setCurrentPage(page);
   }, []);
 
   const renderPage = () => {
     switch (currentPage) {
       case Page.Menu:
-        return <Menu />;
+        return <Menu kategoriMula={pilihan.kategori} />;
       case Page.Booking:
-        return <Booking />;
+        return <Booking tabMula={pilihan.tab} kategoriMula={pilihan.kategori} />;
+      case Page.Ubi:
+        return <UbiLambung onNavigate={onNavigate} />;
       case Page.Home:
       default:
         return <Home onNavigate={onNavigate} />;

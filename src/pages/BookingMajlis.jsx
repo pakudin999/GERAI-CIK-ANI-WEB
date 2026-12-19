@@ -1,5 +1,6 @@
 import React, { useState, useMemo } from 'react';
 import { MAJLIS_CENDOL_ITEMS, MAJLIS_UBI_PACKAGES, MAJLIS_FREEBIE_MIN_QTY } from '../data/constants.js';
+import { GAMBAR_MAJLIS } from '../data/gambar.js';
 import { copy, waMajlis } from '../data/copy.js';
 import { getPriceForQuantity, sumItems } from '../lib/money.js';
 import { generateMajlisPdf } from '../lib/pdf.js';
@@ -111,6 +112,13 @@ const BookingMajlis = () => {
   return (
     <div className="order-layout">
       <div className="gc-stack">
+        <img
+          className="majlis-foto"
+          src={GAMBAR_MAJLIS.kecil}
+          srcSet={`${GAMBAR_MAJLIS.kecil} 800w, ${GAMBAR_MAJLIS.besar} 1280w`}
+          sizes="(min-width: 1024px) 640px, 100vw"
+          width="1280" height="720" alt="" decoding="async"
+        />
         <div className="gc-card">
           <div className="gc-card__head">
             <IkonMajlis size={24} />

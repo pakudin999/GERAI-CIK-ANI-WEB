@@ -6,7 +6,7 @@ const LINE = '━━━━━━━━━━━━━━━';
 
 export const copy = {
   brand: {
-    eyebrow: 'Penyejuk hati sekeluarga', // KUNCI
+    eyebrow: 'Pemanis mulut anda sekeluarga', // tagline gerai (sama dengan title web)
     name: 'Gerai Cik Ani', // KUNCI
     sub: 'ABC & Ubi Lambung', // KUNCI
     footerMark: 'GA',
@@ -22,9 +22,9 @@ export const copy = {
 
   home: {
     pill: 'Fresh • Sedap • Mesra Keluarga', // KUNCI
-    h1Line1: 'Sejukkan hari di',
+    h1Line1: 'Selamat datang ke',
     h1Name: 'Gerai Cik Ani', // KUNCI
-    lead: 'ABC, cendol dan ubi lambung yang segar. Pilih menu, pilih delivery, terus hantar order ke WhatsApp.',
+    lead: 'Macam-macam ada kat sini, dari aneka ais sampai ubi lambung. Pilih je apa yang teringin, terus order ikut WhatsApp.',
     ctaMenu: 'Tengok menu',
     ctaOrder: 'Order sekarang',
     addressLabel: 'Lokasi gerai',
@@ -35,16 +35,45 @@ export const copy = {
     hours: '11:30 AM - 6:30 PM', // KUNCI
   },
 
+  jual: {
+    from: 'Dari',
+    semua: 'Semua menu',
+    aisName: 'Aneka ais',
+    aisText: 'Tekan mana yang teringin, tengok pilihan dan harga.',
+    ubiText: 'Bebola ubi goreng, rangup kat luar, lembut kat dalam. Senang nak share ramai-ramai.',
+    ubiCta: 'Tengok detail',
+  },
+
+  // Fakta umum ubi lambung (bukan resipi rahsia gerai). Kalau resipi gerai lain, ubah kat sini.
+  ubi: {
+    name: 'Ubi Lambung',
+    lead: 'Bulat, rangup kat luar dan lembut kat dalam. Sekali start makan, susah nak stop.',
+    ctaOrder: 'Order ubi lambung',
+    priceTitle: 'Pilih set',
+    whatTitle: 'Apa itu ubi lambung?',
+    what: [
+      'Ubi lambung ialah snek bebola ubi goreng. Biasanya dibuat dari ubi keledek yang dilenyek, digaul dengan tepung dan sedikit gula.',
+      'Boleh makan macam tu je, atau tambah topping kalau nak lagi sedap. Paling best makan masa panas.',
+    ],
+    howTitle: 'Macam mana ia dibuat?',
+    how: [
+      'Ubi dikukus atau direbus sampai lembut',
+      'Dilenyek dan digaul dengan tepung',
+      'Dibentuk jadi bebola kecil',
+      'Digoreng sampai kekuningan dan rangup',
+    ],
+    eventTitle: 'Ubi lambung untuk majlis',
+    ctaEvent: 'Order untuk majlis',
+  },
+
   menu: {
-    pill: 'Pilihan menu',
     h1: 'Menu Gerai Cik Ani',
-    lead: 'Harga jelas, senang tengok kat skrin mana pun.',
+    lead: 'Pilih dulu kat sini, lepas tu order untuk pickup atau delivery.',
   },
 
   booking: {
-    pill: 'Mudah je',
     h1: 'Order online',
-    lead: 'Pilih jenis order kat bawah ni.',
+    lead: 'Order Biasa untuk pickup atau delivery. Order Majlis untuk kenduri dan event.',
     tabsAria: 'Jenis order',
     tabBiasa: 'Order Biasa',
     tabMajlis: 'Order Majlis',

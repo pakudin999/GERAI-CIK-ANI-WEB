@@ -55,6 +55,15 @@
   --icon-a: var(--pink-300);     /* garis */
   --icon-b: var(--purple-400);   /* isi duotone, opacity .28 */
 
+  /* Ilustrasi ubi lambung (warna goreng keemasan) */
+  --ubi-kilau: #FFF3D6; --ubi-terang: #FFD98A; --ubi-emas: #EE9B35; --ubi-gelap: #A4531A;
+
+  /* Kaca (gaya iPhone): terapung atas kandungan / duduk dalam kad / tepi berkilat */
+  --kaca: rgba(34, 18, 54, 0.62); --kaca-isi: rgba(255, 255, 255, 0.10); --kaca-tepi: rgba(255, 255, 255, 0.20);
+  --kaca-pink: rgba(201, 32, 143, 0.78);
+  --kaca-kilat: inset 0 1px 0 rgba(255, 255, 255, 0.28), inset 0 -1px 0 rgba(255, 255, 255, 0.06);
+  --kaca-kabur: blur(18px) saturate(1.7);
+
   /* Jarak */
   --s-1: 4px; --s-2: 8px; --s-3: 16px; --s-4: 24px; --s-5: 40px;
 
@@ -69,7 +78,7 @@
 
   /* Saiz */
   --tap: 48px;  --tap-min: 44px;
-  --header-h: 56px;  --bottom-nav-h: 60px;  --order-bar-h: 64px;
+  --header-h: 56px;  --bottom-nav-h: 52px;  --order-bar-h: 64px;
   --safe-bottom: env(safe-area-inset-bottom, 0px);
   --safe-top: env(safe-area-inset-top, 0px);
 

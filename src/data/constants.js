@@ -4,7 +4,8 @@
 export const Page = {
   Home: 'Home',
   Menu: 'Menu',
-  Booking: 'Booking'
+  Booking: 'Booking',
+  Ubi: 'Ubi'
 };
 
 

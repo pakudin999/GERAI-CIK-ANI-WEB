@@ -24,16 +24,16 @@ const BarBawah = ({ page, onNavigate }) => {
       aria-label={copy.nav.aria}
     >
       {ITEMS.map(({ page: p, label, Ikon }) => {
-        const active = page === p;
+        const active = page === p || (page === Page.Ubi && p === Page.Menu);
         return (
           <button
             key={p}
             type="button"
-            className={`bottom-nav__item${active ? ' is-active' : ''}`}
+            className={`bottom-nav__item${p === Page.Booking ? ' bottom-nav__item--order' : ''}${active ? ' is-active' : ''}`}
             aria-current={active ? 'page' : undefined}
             onClick={() => onNavigate(p)}
           >
-            <Ikon size={24} />
+            <Ikon size={20} />
             <span className="bottom-nav__label">{label()}</span>
           </button>
         );

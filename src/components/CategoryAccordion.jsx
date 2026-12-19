@@ -1,4 +1,5 @@
 import React from 'react';
+import { KUMPULAN } from '../data/kumpulan.js';
 import { rm } from '../lib/money.js';
 import { ikonKategori, IkonKembang } from '../icons';
 import QtyStepper from './QtyStepper.jsx';
@@ -10,8 +11,11 @@ const CategoryAccordion = ({ categories, openId, onToggle, orderItems, quantityK
       const open = openId === cat.id;
       const Ikon = ikonKategori(cat.id);
       const panelId = `acc-panel-${cat.id}`;
+      const kumpulan = KUMPULAN.find((k) => k.kategori[0].id === cat.id); // kategori pertama dalam kumpulan bawa tajuk
       return (
-        <div key={cat.id} className="gc-accordion">
+        <React.Fragment key={cat.id}>
+        {kumpulan && <h3 className="kumpulan-tajuk kumpulan-tajuk--kecil">{kumpulan.nama}</h3>}
+        <div className="gc-accordion">
           <button
             type="button"
             className="gc-accordion__trigger"
@@ -41,6 +45,7 @@ const CategoryAccordion = ({ categories, openId, onToggle, orderItems, quantityK
             </div>
           )}
         </div>
+        </React.Fragment>
       );
     })}
   </div>

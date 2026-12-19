@@ -357,10 +357,10 @@ nav .overflow-x-auto > * { scroll-snap-align: start; flex: 0 0 auto; }
 .kb-open body { padding-bottom: 16px; }
 /* Sandaran CSS tulen (pelayar yang sokong :has) kalau JS belum letak .kb-open */
 @supports selector(:has(*)) {
-  body:has(input:not([type=checkbox]):not([type=radio]):not([type=button]):not([type=submit]):not([type=range]):focus, textarea:focus, select:focus) .bottom-nav {
+  body:has(input:not([type=checkbox]):not([type=radio]):not([type=button]):not([type=submit]):not([type=range]):focus, textarea:focus) .bottom-nav {
     transform: translateY(calc(100% + var(--m-safe-b)));
   }
-  body:has(input:not([type=checkbox]):not([type=radio]):not([type=button]):not([type=submit]):not([type=range]):focus, textarea:focus, select:focus) .order-bar {
+  body:has(input:not([type=checkbox]):not([type=radio]):not([type=button]):not([type=submit]):not([type=range]):focus, textarea:focus) .order-bar {
     transform: translateY(calc(100% + var(--m-nav-h) + var(--m-safe-b)));
     opacity: 0;
     pointer-events: none;
@@ -481,8 +481,8 @@ body.has-order-bar .toast-host { bottom: calc(var(--m-nav-h) + var(--m-bar-h) + 
   .kb-open .bottom-nav { transform: translate(-50%, calc(100% + 24px)); }
   .kb-open .order-bar { transform: translate(-50%, calc(100% + 48px)); }
   @supports selector(:has(*)) {
-    body:has(input:not([type=checkbox]):not([type=radio]):not([type=button]):not([type=submit]):not([type=range]):focus, textarea:focus, select:focus) .bottom-nav { transform: translate(-50%, calc(100% + 24px)); }
-    body:has(input:not([type=checkbox]):not([type=radio]):not([type=button]):not([type=submit]):not([type=range]):focus, textarea:focus, select:focus) .order-bar { transform: translate(-50%, calc(100% + var(--m-nav-h) + 48px)); }
+    body:has(input:not([type=checkbox]):not([type=radio]):not([type=button]):not([type=submit]):not([type=range]):focus, textarea:focus) .bottom-nav { transform: translate(-50%, calc(100% + 24px)); }
+    body:has(input:not([type=checkbox]):not([type=radio]):not([type=button]):not([type=submit]):not([type=range]):focus, textarea:focus) .order-bar { transform: translate(-50%, calc(100% + var(--m-nav-h) + 48px)); }
   }
   body { padding-bottom: calc(var(--m-nav-h) + 32px); }
   body.has-order-bar { padding-bottom: calc(var(--m-nav-h) + var(--m-bar-h) + 40px); }

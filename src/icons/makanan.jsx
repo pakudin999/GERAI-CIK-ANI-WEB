@@ -111,14 +111,14 @@ export function IkonKoko(props) {
   );
 }
 
-// Ubi lambung: ubi lonjong dengan garis serat dan tunas kecil.
+// Ubi lambung: bebola ubi goreng dalam cawan, sebiji tengah melantun.
 export function IkonUbi(props) {
   return (
     <Asas {...props}>
-      <Isi d="M4.5 15.5c-.5-4.5 3-9 8-9.8 3.8-.6 7 1 7 4.3 0 5.2-5 10-10 10-3 0-4.7-1.9-5-4.5Z" />
-      <path d="M8.5 15.5c1.5-2.3 3.4-4 6-5" />
-      <path d="M10.5 18c1.8-1.6 3.6-3 6-3.8" />
-      <path d="M17 6.5c.2-1.5 1-2.5 2.5-3" />
+      <Isi d="M5 13.5h14l-1.4 6a1.5 1.5 0 0 1-1.5 1.2H7.9a1.5 1.5 0 0 1-1.5-1.2Z" />
+      <path d="M6 13.3a2.7 2.7 0 0 1 4-3.1M18 13.3a2.7 2.7 0 0 0-4-3.1" />
+      <path d="M9.3 13.3a2.7 2.7 0 1 1 5.4 0" />
+      <circle cx="12" cy="5" r="2.2" />
     </Asas>
   );
 }
