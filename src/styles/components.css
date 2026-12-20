@@ -81,11 +81,6 @@
 }
 
 /* Fokus nampak pada semua yang boleh ditekan/diisi */
-:where(.gc-btn, .gc-icon-btn, .gc-pill, .gc-tabs__btn, .gc-nav__item,
-  .gc-qty__btn, .gc-zone-option, .gc-pkg, .gc-accordion__trigger, .gc-input, .gc-select,
-  .gc-textarea):focus-visible {
-  outline: 2px solid var(--gc-focus); outline-offset: 2px;
-}
 
 /* ---------- Nav ---------- */
 /* Header mobile: jenama sahaja, tak sticky. >=768px: sticky + tab inline. */
@@ -301,32 +296,8 @@
 .gc-form-grid { display: grid; grid-template-columns: 1fr; gap: 16px; }
 
 /* ---------- Zon delivery ---------- */
-.gc-zone-box {
-  position: relative; padding: 16px; border-radius: var(--gc-r-card);
-  background: var(--gc-glass), var(--gc-bg1); border: 1px solid var(--gc-line);
-  transition: border-color .2s, box-shadow .2s;
-}
 /* Cincin denyut maks 3 kali bila zon belum dipilih */
 /* Cincin denyut: effects.css (.gc-zone-box.needs-attention::after) */
-.gc-zone-box.needs-attention { border-color: var(--gc-pink400); }
-.gc-zone-list { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; margin-top: 12px; }
-.gc-zone-option {
-  display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%;
-  box-sizing: border-box; max-width: 100%; min-width: 0;
-  min-height: var(--gc-tap); padding: 10px 14px; text-align: left; cursor: pointer;
-  border: 1px solid var(--gc-line); border-radius: var(--gc-r-in); background: var(--gc-bg2);
-  color: var(--gc-text); font: 600 .9375rem/1.3 var(--gc-font);
-  transition: background-color .2s, border-color .2s;
-}
-.gc-zone-option__name { min-width: 0; overflow-wrap: break-word; display: flex; align-items: center; gap: 10px; }
-.gc-zone-option__text { min-width: 0; overflow-wrap: break-word; }
-.gc-zone-option__name > .gc-ico { flex: none; }
-.gc-zone-option__fee { flex: none; color: var(--gc-pink300); font-weight: 700; font-variant-numeric: tabular-nums; }
-.gc-zone-option:hover { background: var(--gc-bg3); }
-.gc-zone-option.is-selected {
-  background: var(--gc-bg3); border-color: var(--gc-pur500);
-  box-shadow: inset 3px 0 0 var(--gc-pink400);
-}
 
 /* ---------- Ringkasan order + kad jumlah ---------- */
 .gc-summary { position: relative; padding: 16px; border-radius: var(--gc-r-card); background: var(--gc-glass-raised), var(--gc-bg2); border: 1px solid rgba(190, 155, 250, .22); box-shadow: var(--gc-shadow-card); }
@@ -429,24 +400,6 @@
 }
 
 /* ---------- Modal ---------- */
-.gc-modal { position: fixed; inset: 0; z-index: 100; display: flex; align-items: flex-end; justify-content: center; }
-.gc-modal__overlay { position: absolute; inset: 0; background: var(--gc-overlay); }
-.gc-modal__sheet {
-  position: relative; width: 100%; max-width: 520px; max-height: 88dvh; overflow-y: auto;
-  padding: 20px 16px calc(16px + var(--gc-safe-b));
-  background: var(--gc-glass-raised), var(--gc-bg2); border: 1px solid rgba(190, 155, 250, .25);
-  border-bottom: 0; border-radius: 20px 20px 0 0; box-shadow: var(--gc-shadow-sheet);
-  overscroll-behavior: contain;
-}
-.gc-modal__sheet::before {
-  content: ""; position: absolute; left: 24px; right: 24px; top: 0; height: 1px;
-  background: var(--gc-hairline); pointer-events: none;
-}
-.gc-modal__title { font-size: 1.25rem; font-weight: 800; margin: 0 0 12px; color: var(--gc-text); }
-.gc-modal__body { color: var(--gc-text2); line-height: 1.55; font-size: 1rem; }
-ol.gc-modal__body { list-style: decimal; padding-left: 22px; }
-ol.gc-modal__body > li::marker { color: var(--pink-300); font-weight: 700; }
-.gc-modal__actions { display: flex; flex-direction: column; gap: 8px; margin-top: 20px; }
 
 /* ---------- Toast ---------- */
 /* Rupa toast sahaja. Kedudukan: bungkus dalam .toast-host (mobile.css), satu toast satu masa. */
@@ -492,14 +445,10 @@ ol.gc-modal__body > li::marker { color: var(--pink-300); font-weight: 700; }
 
 /* ---------- Skrin lebih lebar ---------- */
 @media (min-width: 480px) {
-  .gc-zone-list { grid-template-columns: 1fr 1fr; }
   .gc-hero__actions { flex-direction: row; flex-wrap: wrap; }
 }
 @media (min-width: 640px) {
   .gc-form-grid { grid-template-columns: 1fr 1fr; }
-  .gc-modal { align-items: center; padding: 16px; }
-  .gc-modal__sheet { border-radius: 20px; border-bottom: 1px solid rgba(190, 155, 250, .25); padding-bottom: 20px; }
-  .gc-modal__actions { flex-direction: row; justify-content: flex-end; }
 }
 @media (min-width: 768px) {
   .gc-container { padding-inline: 24px; }
@@ -514,9 +463,8 @@ ol.gc-modal__body > li::marker { color: var(--pink-300); font-weight: 700; }
 
 /* ---------- Kurangkan gerakan ---------- */
 @media (prefers-reduced-motion: reduce) {
-  .gc-skeleton, .gc-zone-box.needs-attention, .gc-btn.is-busy::after { animation: none; }
-  .gc-modal__overlay, .gc-modal__sheet, .gc-toast, .gc-qty__value.is-pop,
-  .gc-total__amount.is-pop { animation: none; }
+  .gc-skeleton, .gc-btn.is-busy::after { animation: none; }
+  .gc-toast, .gc-qty__value.is-pop, .gc-total__amount.is-pop { animation: none; }
   .gc-btn, .gc-qty__btn, .gc-accordion__chev { transition: none; }
 }
 
@@ -743,15 +691,13 @@ body::before { display: none; }
 :root { --gc-glass: linear-gradient(transparent, transparent); }
 
 /* ---------- Zon delivery: satu kotak pilihan ---------- */
-.zon-tajuk { display: block; margin-bottom: 8px; }
-.gc-zone-box .gc-field__hint { margin-bottom: 8px; }
 
 /* ---------- Telefon: padat ---------- */
 @media (max-width: 767.98px) {
   .gc-page { padding-block: 12px 16px; }
   .gc-stack, .order-layout { gap: 12px; }
   .gc-stack--sm { gap: 8px; }
-  .gc-card, .gc-zone-box, .gc-summary { padding: 12px 16px; }
+  .gc-card, .gc-summary { padding: 12px 16px; }
   .gc-card__head { margin-bottom: 8px; }
   .gc-card__head > svg { display: none; }
 
@@ -967,11 +913,11 @@ button, a, label { touch-action: manipulation; }
 /* ---------- Kotak isian dan dropdown ---------- */
 .gc-field { gap: 8px; }
 .gc-field__label { color: var(--text); }
-.gc-input, .gc-textarea, .pilih__rupa {
+.gc-input, .gc-textarea {
   min-height: 50px; padding: 12px 14px; border: 1px solid rgba(255, 255, 255, .14); border-radius: 12px; background: rgba(0, 0, 0, .26);
 }
 .gc-input:hover, .gc-textarea:hover { border-color: rgba(255, 255, 255, .26); }
-.gc-input:focus, .gc-textarea:focus, .pilih__asli:focus-visible + .pilih__rupa {
+.gc-input:focus, .gc-textarea:focus {
   border-color: var(--pink-300); box-shadow: 0 0 0 3px rgba(247, 157, 214, .18); background: rgba(0, 0, 0, .34);
 }
 .gc-textarea { display: block; min-height: 84px; resize: none; line-height: 1.45; }
@@ -980,15 +926,6 @@ input[type="date"].gc-input::-webkit-date-and-time-value { text-align: left; }
 input[type="number"].gc-input { -moz-appearance: textfield; appearance: textfield; }
 .gc-input::-webkit-inner-spin-button, .gc-input::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
 .gc-input-prefix__tag { border-color: rgba(255, 255, 255, .14); background: var(--pink-500); color: var(--on-accent); font-size: .875rem; }
-
-.pilih { position: relative; }
-.pilih__asli { position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%; opacity: 0; font-size: 16px; cursor: pointer; }
-.pilih__asli option { background: var(--bg-2); color: var(--text); }
-.pilih__rupa { display: flex; align-items: center; gap: 10px; padding: 8px 10px 8px 14px; box-sizing: border-box; }
-.pilih__nama { flex: 1; min-width: 0; font-weight: 600; line-height: 1.3; }
-.pilih__rupa.is-kosong .pilih__nama { color: var(--text-2); font-weight: 400; }
-.pilih__rupa .harga { flex: none; }
-.pilih__panah { flex: none; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--kaca-isi); box-shadow: var(--kaca-kilat); }
 input[type="date"].gc-input::-webkit-calendar-picker-indicator { margin-left: auto; }
 
 /* Baris Order di telefon: nama penuh di atas, harga dan butang tambah di bawah */
@@ -1036,3 +973,15 @@ input[type="date"].gc-input::-webkit-calendar-picker-indicator { margin-left: au
 .resit-butang { display: grid; gap: 10px; }
 .resit-butang a { text-decoration: none; }
 @media (min-width: 768px) { .resit { max-width: 560px; } }
+
+/* ---------- Cara ambil order: pickup atau Lalamove ---------- */
+.cara { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 0; padding: 0; border: 0; min-width: 0; }
+.cara legend { padding: 0; margin-bottom: 6px; }
+.cara .cara__pilih { position: relative; display: flex; flex-direction: column; align-items: stretch; justify-content: center; gap: 2px; text-align: left; min-height: 60px; padding: 8px 14px; border: 1px solid var(--line-strong); border-radius: 12px; background: var(--bg-2); color: var(--text); cursor: pointer; }
+.cara__pilih input { position: absolute; opacity: 0; }
+.cara__pilih span { color: var(--text-2); font-size: .8125rem; }
+.cara .cara__pilih:has(input:checked) { border-color: var(--pink-500); background: var(--pink-500); color: var(--on-accent); }
+.cara__pilih:has(input:checked) span { color: var(--on-accent); }
+.cara__pilih:has(input:focus-visible) { outline: 2px solid var(--pink-300); outline-offset: 2px; }
+.cara__pilih strong, .cara__pilih span { display: block; margin: 0; line-height: 1.35; }
+.gc-summary__row:last-child { border-bottom: 0; padding-bottom: 0; }

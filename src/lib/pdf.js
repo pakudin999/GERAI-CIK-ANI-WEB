@@ -289,14 +289,14 @@ export const buatResit = (o) => {
     L,
     nama: bersih(c.name) || '-',
     phone: bersih(c.phone),
-    butiran: [[L.address, bersih(c.address) || '-'], ...(nota ? [[L.notes, nota]] : [])],
+    butiran: [[majlis ? L.servis : L.cara, majlis ? (o.jaga ? L.jaga : L.hantar) : o.lalamove ? L.lalamove : L.pickup], ...(majlis || o.lalamove ? [[L.address, bersih(c.address) || '-']] : []), ...(nota ? [[L.notes, nota]] : [])],
     info: [[L.date, tarikh(o.waktu)], [L.time, jam(o.waktu)]],
   };
   if (!majlis) {
     return hasil({
       ...asas,
       items: o.items.map((i) => ({ nama: i.name, src: GAMBAR_ITEM[i.name], sub: [[`${i.quantity} x ${rm(i.price)}`]], jumlah: i.price * i.quantity })),
-      kira: [[L.subtotal, o.subtotal], [o.isPickup ? L.pickup : `${L.delivery}: ${o.zone.location}`, o.zone.fee]],
+      kira: [],
       besar: [L.total, o.total],
     }, namaFail('Invois', o.waktu));
   }

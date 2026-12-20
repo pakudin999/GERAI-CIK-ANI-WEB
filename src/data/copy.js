@@ -73,12 +73,12 @@ export const copy = {
 
   menu: {
     h1: 'Menu Gerai Cik Ani',
-    lead: 'Pilih dulu kat sini, lepas tu order untuk pickup atau delivery.',
+    lead: 'Pilih dulu kat sini, lepas tu order untuk pickup atau Lalamove.',
   },
 
   booking: {
     h1: 'Order online',
-    lead: 'Order Biasa untuk pickup atau delivery. Order Majlis untuk kenduri dan event.',
+    lead: 'Order Biasa untuk pickup atau Lalamove. Order Majlis untuk kenduri dan event.',
     tabsAria: 'Jenis order',
     tabBiasa: 'Order Biasa',
     tabMajlis: 'Order Majlis',
@@ -90,45 +90,33 @@ export const copy = {
     remove: (name) => `Kurang ${name}`,
     summaryTitle: 'Cart',
     summaryEmpty: 'Cart kosong lagi. Pilih menu dulu.',
-    rowDelivery: 'Delivery',
-    rowPickup: 'Pickup sendiri',
-    rowDeliveryPending: 'Pilih zon dulu',
+    caraTitle: 'Cara ambil order',
+    pickup: 'Pickup sendiri',
+    pickupInfo: 'Ambil di gerai',
+    lalamove: 'Lalamove',
+    lalamoveInfo: 'Bayar asing',
+    lalamoveNota: 'Isi alamat penuh. Harga Lalamove kami bagitahu di WhatsApp, tak termasuk dalam total ni.',
+    rehat: 'Rehat Solat Jumaat: 12.00 tengah hari - 2.00 petang', // KUNCI
     totalLabel: 'Total',
     formTitle: 'Isi maklumat',
     phName: 'Nama penuh *',
     phPhone: 'No. phone (WhatsApp) *',
     phAddress: 'Alamat penuh *',
     phNotes: 'Nota tambahan (contoh: landmark, no. rumah)',
-    zoneTitle: 'Pilih zon delivery',
     submit: 'Confirm order',
     submitDone: 'Siap! Check WhatsApp',
     // Untuk fasa seterusnya (OrderBar / toast / sub butang):
     submitSub: 'Order terus masuk WhatsApp kami',
-    zoneHint: 'Pilih zon dulu, baru boleh Confirm order',
     barHintDone: 'Dah lengkap, boleh confirm',
     barHintMissing: (first) => `Kurang: ${first}`,
     missingPrefix: 'Lagi kena isi:',
     // Nama medan kurang (susunan sama dengan semakan asal)
     missing: {
       item: 'Item',
-      zone: 'Zon delivery',
       name: 'Nama',
       phone: 'Phone',
       address: 'Alamat',
     },
-  },
-
-  notes: {
-    pill: 'Nota penting',
-    title: 'Baca ni dulu sebelum pilih delivery',
-    items: [
-      'Rehat Solat Jumaat: 12.00 tengah hari - 2.00 petang', // KUNCI
-      'Caj tambahan mungkin kena kalau runner singgah lebih dari 1 gerai (runner yang tentukan).',
-      'Untuk Cahaya Baru, Tanjung Langsat dan Kg Pasir Putih, pin atau share location siap-siap ya.',
-    ],
-    agree: 'Okay, faham',
-    cancel: 'Batal',
-    close: 'Tutup',
   },
 
   admin: {
@@ -159,6 +147,7 @@ export const copy = {
     tarikhMajlis: 'Tarikh majlis',
     nota: 'Nota',
     peta: 'Buka peta',
+    lalamove: 'Lalamove (check harga dan hantar screenshot di chat)',
     percuma: 'percuma pulut',
     kongsi: 'Share resit',
     download: 'Download resit PDF',
@@ -188,6 +177,12 @@ export const copy = {
     phName: 'Nama penuh *',
     phPhone: 'No. phone (WhatsApp) *',
     phAddress: 'Alamat majlis *',
+    servisTitle: 'Servis majlis',
+    hantar: 'Hantar sahaja',
+    hantarInfo: 'Pihak majlis uruskan',
+    jaga: 'Hantar + jaga',
+    jagaInfo: 'Orang kami jaga makanan',
+    cajNota: 'Caj servis kita bincang di WhatsApp, tak termasuk dalam total ni.',
     dateLabel: 'Tarikh majlis *',
     depositInputLabel: 'Deposit (kalau ada)',
     phDeposit: '0.00',
@@ -209,10 +204,10 @@ ABC CENDOL & UBI LAMBUNG BUS STAND TAMAN KOTA MASAI
 ${LINE}
 ${masa}`;
 
-const kaki = ({ peta, resit }) => `*Lokasi di Google Maps:*
+const kaki = ({ peta, resit }) => `${peta ? `*Lokasi di Google Maps:*
 ${peta}
 
-*Resit (admin sahaja):*
+` : ''}*Resit (admin sahaja):*
 ${resit}`;
 
 export const waDelivery = (o, { masa, ...link }) => {
@@ -224,22 +219,19 @@ ${kepala('Order baru', `*Tarikh:* ${masa}`)}
 *Maklumat pelanggan*
 Nama: ${c.name.trim()}
 Phone: ${c.phone.trim()}
-Alamat: ${c.address.trim()}
+${o.lalamove ? `Alamat: ${c.address.trim()}\n` : ''}Cara ambil: *${o.lalamove ? 'Lalamove' : 'Pickup sendiri'}*
 
 *Order*
 ${o.items.map((i, n) => `${n + 1}. ${i.name}\n    ${i.quantity} x ${rm(i.price)} = *${rm(i.price * i.quantity)}*`).join('\n')}
-
-Subtotal: ${rm(o.subtotal)}
-${o.isPickup ? 'Pickup sendiri' : `Delivery (${o.zone.location})`}: ${rm(o.zone.fee)}
 ${LINE}
-*TOTAL: ${rm(o.total)}*
+*TOTAL MAKANAN: ${rm(o.total)}*${o.lalamove ? '\nHarga Lalamove: bincang di chat, bayar asing' : ''}
 ${LINE}
 
 *Nota:* ${c.notes?.trim() || 'Tiada'}
 
 ${kaki(link)}
 
-Thanks! Boleh hantar QR code untuk bayar ya.
+${o.lalamove ? 'Thanks! Tolong bagitahu harga Lalamove ke alamat ni, dan hantar QR code untuk bayar ya.' : 'Thanks! Boleh hantar QR code untuk bayar ya.'}
 Kalau lambat reply, saya call ya.`.trim();
 };
 
@@ -254,16 +246,18 @@ ${kepala('Order Majlis', `*Tarikh order:* ${masa}\n*Tarikh majlis:* ${tarikhMajl
 Nama: ${c.name.trim()}
 Phone: ${c.phone.trim()}
 Alamat majlis: ${c.address.trim()}
+Servis: *${o.jaga ? 'Hantar + orang jaga makanan' : 'Hantar sahaja'}*
 
 *Order*
 ${o.items.map((i, n) => `${n + 1}. ${i.name}\n    ${baris(i)}`).join('\n')}
 ${LINE}
 *TOTAL: ${rm(o.total)}*${o.deposit ? `\nDeposit: ${rm(o.deposit)}\n*BAKI: ${rm(o.balance)}*` : ''}
+Caj ${o.jaga ? 'hantar dan orang jaga' : 'hantar'}: bincang di chat, bayar asing
 ${LINE}
 
 ${kaki(link)}
 
-Thanks! Tolong semak dan confirm balik ya.`.trim();
+Thanks! Tolong semak, confirm balik dan bagitahu caj ${o.jaga ? 'hantar dengan orang jaga' : 'hantar'} ya.`.trim();
 };
 
 // ----------------------------------------------------------------------------
@@ -280,9 +274,9 @@ export const pdfLabels = {
     address: 'Alamat',
     notes: 'Nota',
     items: 'Order',
-    subtotal: 'Subtotal',
-    delivery: 'Delivery',
+    cara: 'Cara ambil',
     pickup: 'Pickup sendiri',
+    lalamove: 'Lalamove (dibayar asing, tak termasuk dalam total)',
     total: 'Total',
     noteTitle: 'Cara bayar',
     note: 'Kami akan WhatsApp QR code untuk bayar.',
@@ -295,6 +289,9 @@ export const pdfLabels = {
     date: 'Tarikh order',
     time: 'Jam order',
     address: 'Alamat majlis',
+    servis: 'Servis',
+    hantar: 'Hantar sahaja (pihak majlis uruskan)',
+    jaga: 'Hantar dan orang kami jaga makanan',
     eventDate: 'Tarikh majlis',
     noDate: '-',
     items: 'Order majlis',
@@ -304,7 +301,7 @@ export const pdfLabels = {
     deposit: 'Deposit',
     balance: 'Baki',
     noteTitle: 'Nota',
-    note: 'WhatsApp kami untuk confirm order dan bayar deposit.',
+    note: 'WhatsApp kami untuk confirm order dan bayar deposit. Caj servis dibincang di WhatsApp, tak termasuk dalam total ni.',
     thanks: 'Terima kasih sebab pilih Gerai Cik Ani!',
   },
 };

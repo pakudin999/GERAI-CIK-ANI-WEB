@@ -1,5 +1,5 @@
 // DATA DIKUNCI. Disalin verbatim dari index.asal.html (garis 393-398 dan 402-535).
-// Jangan ubah nama, harga, nombor. Medan emoji dan gradient lama dah dibuang (rupa baru guna ikon SVG).
+// Jangan ubah nama, harga, nombor. Zon dan caj delivery dibuang: pickup, atau Lalamove (dibayar asing). Medan emoji dan gradient lama dah dibuang (rupa baru guna ikon SVG).
 
 export const Page = {
   Home: 'Home',
@@ -72,31 +72,6 @@ export const MENU_CATEGORIES = [
   },
 ];
 
-export const DELIVERY_OPTIONS = [
-    { location: "PICKUP SENDIRI", fee: 0 },
-    { location: "Taman Kota Masai 2", fee: 3 },
-    { location: "Taman Kota Masai 1 (Ciku/Duku/Bacang/Durian)", fee: 4 },
-    { location: "Jalan Canggung, Jalan Asli, Selasih 1–10", fee: 4 },
-    { location: "Selasih 11 ke atas, Selayang, Senangin, Sagai, Siakap", fee: 5 },
-    { location: "Nusa Damai", fee: 5 },
-    { location: "Taman Scientex", fee: 5 },
-    { location: "Cahaya Masai", fee: 5 },
-    { location: "Taman Tanjung Puteri", fee: 5 },
-    { location: "Taman Cendana", fee: 5 },
-    { location: "Bandar Bestari Perdana (Exora/Manggis/Akasia)", fee: 5 },
-    { location: "Meridien East (Kemboja/Lili/Jasmine)", fee: 6 },
-    { location: "Taman Air Biru", fee: 7 },
-    { location: "Kampung Cahaya Baru", fee: 7 },
-    { location: "Bukit Dahlia", fee: 7 },
-    { location: "Taman Mawar", fee: 7 },
-    { location: "Masai", fee: 7 },
-    { location: "Tanjung Langsat", fee: 7 },
-    { location: "Kg Pasir Putih", fee: 7 },
-    { location: "Layang Kasa", fee: 7 },
-    { location: "Taman Rinting", fee: 8 },
-    { location: "Seri Alam", fee: 8 },
-    { location: "Kongkong", fee: 9 },
-];
 
 export const MAJLIS_CENDOL_ITEMS = [
   {
@@ -133,5 +108,4 @@ export const MAJLIS_UBI_PACKAGES = [
 ];
 
 // Terbitan (bukan data baru): nilai dipindah dari logik asal.
-export const PICKUP_OPTION = DELIVERY_OPTIONS[0];
 export const MAJLIS_FREEBIE_MIN_QTY = 300; // asal: quantity >= 300

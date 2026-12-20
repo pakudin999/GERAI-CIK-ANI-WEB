@@ -27,8 +27,22 @@ const SubmitArea = ({ isValid, status, labels, sub, incompleteContent }) => {
   );
 };
 
-// Borang Order Biasa. `zoneSlot` (pilihan) = ZonePicker kalau mahu duduk dalam borang.
-export const DeliveryForm = ({ details, onChange, onSubmit, zoneSlot, isValid, status, missing }) => {
+// Dua pilihan sebelah-menyebelah. pilihan: [nilai, nama, info]
+const Pilihan = ({ tajuk, nama, pilihan, nilai, onPilih }) => (
+  <fieldset className="cara">
+    <legend className="gc-field__label">{tajuk}</legend>
+    {pilihan.map(([v, label, info]) => (
+      <label key={label} className="cara__pilih">
+        <input type="radio" name={nama} checked={nilai === v} onChange={() => onPilih(v)} />
+        <strong>{label}</strong>
+        <span>{info}</span>
+      </label>
+    ))}
+  </fieldset>
+);
+
+// Borang Order Biasa: pickup, atau Lalamove (baru perlu alamat).
+export const DeliveryForm = ({ details, onChange, onSubmit, lalamove, onLalamove, isValid, status, missing }) => {
   const C = copy.delivery;
   return (
     <div className="gc-card">
@@ -42,15 +56,18 @@ export const DeliveryForm = ({ details, onChange, onSubmit, zoneSlot, isValid, s
           <label htmlFor="d-phone" className="gc-field__label">{C.phPhone}</label>
           <input id="d-phone" type="tel" name="phone" value={details.phone} onChange={onChange} className="gc-input" autoComplete="tel" inputMode="tel" enterKeyHint="next" required />
         </div>
-        <div className="gc-field">
-          <label htmlFor="d-address" className="gc-field__label">{C.phAddress}</label>
-          <textarea id="d-address" name="address" value={details.address} onChange={onChange} rows="3" className="gc-textarea" autoComplete="street-address" required></textarea>
-        </div>
+        <Pilihan tajuk={C.caraTitle} nama="cara" nilai={lalamove} onPilih={onLalamove} pilihan={[[false, C.pickup, C.pickupInfo], [true, C.lalamove, C.lalamoveInfo]]} />
+        {lalamove ? (
+          <div className="gc-field">
+            <label htmlFor="d-address" className="gc-field__label">{C.phAddress}</label>
+            <textarea id="d-address" name="address" value={details.address} onChange={onChange} rows="3" className="gc-textarea" autoComplete="street-address" aria-describedby="d-lalamove" required></textarea>
+            <p id="d-lalamove" className="gc-field__hint">{C.lalamoveNota}</p>
+          </div>
+        ) : <p className="gc-field__hint">{C.rehat}</p>}
         <div className="gc-field">
           <label htmlFor="d-notes" className="gc-field__label">{C.phNotes}</label>
           <textarea id="d-notes" name="notes" value={details.notes} onChange={onChange} rows="2" className="gc-textarea"></textarea>
         </div>
-        {zoneSlot}
         <SubmitArea
           isValid={isValid}
           status={status}
@@ -64,7 +81,7 @@ export const DeliveryForm = ({ details, onChange, onSubmit, zoneSlot, isValid, s
 };
 
 // Borang Order Majlis.
-export const MajlisForm = ({ details, onChange, onSubmit, deposit, onDepositChange, isValid, status }) => {
+export const MajlisForm = ({ details, onChange, onSubmit, deposit, onDepositChange, jaga, onJaga, isValid, status }) => {
   const C = copy.majlis;
   return (
     <div className="gc-card">
@@ -81,6 +98,10 @@ export const MajlisForm = ({ details, onChange, onSubmit, deposit, onDepositChan
         <div className="gc-field">
           <label htmlFor="m-address" className="gc-field__label">{C.phAddress}</label>
           <textarea id="m-address" name="address" value={details.address} onChange={onChange} rows="3" className="gc-textarea" autoComplete="street-address" required></textarea>
+        </div>
+        <div className="gc-stack gc-stack--sm">
+          <Pilihan tajuk={C.servisTitle} nama="servis" nilai={jaga} onPilih={onJaga} pilihan={[[false, C.hantar, C.hantarInfo], [true, C.jaga, C.jagaInfo]]} />
+          <p className="gc-field__hint">{C.cajNota}</p>
         </div>
         <div className="gc-field">
           <label htmlFor="eventDate" className="gc-field__label">{C.dateLabel}</label>

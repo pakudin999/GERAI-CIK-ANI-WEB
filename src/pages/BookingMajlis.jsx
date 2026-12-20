@@ -18,6 +18,7 @@ const BookingMajlis = () => {
   const [qtyDrafts, setQtyDrafts] = useState({}); // nilai yang ditaip (string), asing dari orderItems
   const [customerDetails, setCustomerDetails] = useState({ name: '', phone: '', address: '', eventDate: '' });
   const [deposit, setDeposit] = useState('');
+  const [jaga, setJaga] = useState(false);
   const [status, setStatus] = useState('idle');
   const resetTimer = useRef(null);
   useEffect(() => () => clearTimeout(resetTimer.current), []);
@@ -84,6 +85,7 @@ const BookingMajlis = () => {
       customer: customerDetails,
       items: Object.entries(orderItems).map(([name, { quantity, price }]) => ({ name, quantity, price })),
       deposit,
+      jaga,
       eventDate: customerDetails.eventDate,
     });
     sendToWhatsApp(waMajlis(order, {
@@ -182,6 +184,8 @@ const BookingMajlis = () => {
       <div className="order-layout__aside gc-stack">
         <MajlisSummary orderItems={orderItems} totalAmount={totalAmount} deposit={deposit} balance={balance} />
         <MajlisForm
+            jaga={jaga}
+            onJaga={setJaga}
           details={customerDetails}
           onChange={handleInputChange}
           onSubmit={handleCombinedAction}

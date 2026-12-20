@@ -1,32 +1,27 @@
 import React, { useState, useMemo, useRef, useEffect } from 'react';
-import { MENU_CATEGORIES, DELIVERY_OPTIONS } from '../data/constants.js';
+import { MENU_CATEGORIES } from '../data/constants.js';
 import { copy, waDelivery } from '../data/copy.js';
 import { sumItems } from '../lib/money.js';
-import { jam, orderDelivery, pautanPeta, pautanResit, tarikh } from '../lib/order.js';
+import { jam, orderBiasa, pautanPeta, pautanResit, tarikh } from '../lib/order.js';
 import { sendToWhatsApp } from '../lib/whatsapp.js';
 import { IkonMenu, IkonAmaran } from '../icons';
-import NotesModal from '../components/NotesModal.jsx';
 import CategoryAccordion from '../components/CategoryAccordion.jsx';
-import ZonePicker from '../components/ZonePicker.jsx';
 import { DeliverySummary } from '../components/OrderSummary.jsx';
 import { DeliveryForm } from '../components/CustomerForm.jsx';
 import BarTroli from '../components/BarTroli.jsx';
 
-// Order Biasa (delivery / pickup sendiri). Logik sama dengan asal.
+// Order Biasa (pickup sendiri atau Lalamove). Total = makanan sahaja.
 const BookingDelivery = ({ active = true, kategoriMula = null }) => {
   const [orderItems, setOrderItems] = useState({});
-  const [deliveryOption, setDeliveryOption] = useState(null);
+  const [lalamove, setLalamove] = useState(false);
   const [customerDetails, setCustomerDetails] = useState({ name: '', phone: '', address: '', notes: '' });
   const [openCategory, setOpenCategory] = useState(kategoriMula);
-  const [isModalOpen, setIsModalOpen] = useState(false);
-  const [pendingDelivery, setPendingDelivery] = useState(null);
   const [missing, setMissing] = useState([]);
   const [status, setStatus] = useState('idle');
   const [quantityKey, setQuantityKey] = useState(0);
   const [toastMsg, setToastMsg] = useState('');
   const toastTimer = useRef(null);
 
-  const deliverySectionRef = useRef(null);
   const menuRef = useRef(null);
   const asideRef = useRef(null);
   const resetTimer = useRef(null);
@@ -38,26 +33,23 @@ const BookingDelivery = ({ active = true, kategoriMula = null }) => {
     if (kategoriMula) document.getElementById(`acc-panel-${kategoriMula}`)?.scrollIntoView({ block: 'center', behavior: 'instant' });
   }, [kategoriMula]);
 
-  const subTotal = useMemo(() => sumItems(orderItems), [orderItems]);
-  const totalAmount = useMemo(() => subTotal + (deliveryOption?.fee || 0), [subTotal, deliveryOption]);
+  const totalAmount = useMemo(() => sumItems(orderItems), [orderItems]);
   const isFormValid = useMemo(() => (
     Object.keys(orderItems).length > 0 &&
-    !!deliveryOption &&
     customerDetails.name.trim() !== '' &&
     customerDetails.phone.trim() !== '' &&
-    customerDetails.address.trim() !== ''
-  ), [orderItems, deliveryOption, customerDetails]);
+    (!lalamove || customerDetails.address.trim() !== '')
+  ), [orderItems, lalamove, customerDetails]);
 
   useEffect(() => {
     const M = copy.delivery.missing;
     const errors = [];
     if (Object.keys(orderItems).length === 0) errors.push(M.item);
-    if (!deliveryOption) errors.push(M.zone);
     if (customerDetails.name.trim() === '') errors.push(M.name);
     if (customerDetails.phone.trim() === '') errors.push(M.phone);
-    if (customerDetails.address.trim() === '') errors.push(M.address);
+    if (lalamove && customerDetails.address.trim() === '') errors.push(M.address);
     setMissing(errors);
-  }, [customerDetails, orderItems, deliveryOption]);
+  }, [customerDetails, orderItems, lalamove]);
 
   const handleQuantityChange = (item, change) => {
     setQuantityKey((prev) => prev + 1);
@@ -74,19 +66,6 @@ const BookingDelivery = ({ active = true, kategoriMula = null }) => {
     });
   };
 
-  const handleDeliverySelect = (option) => {
-    setPendingDelivery(option);
-    setIsModalOpen(true);
-  };
-
-  const handleModalClose = (confirmed) => {
-    setIsModalOpen(false);
-    if (confirmed && pendingDelivery) {
-      setDeliveryOption(pendingDelivery);
-    }
-    setPendingDelivery(null);
-  };
-
   const handleInputChange = (e) => {
     const { name, value } = e.target;
     setCustomerDetails((prev) => ({ ...prev, [name]: value }));
@@ -96,14 +75,14 @@ const BookingDelivery = ({ active = true, kategoriMula = null }) => {
     e.preventDefault();
     if (!isFormValid) return;
 
-    const order = orderDelivery({
+    const order = orderBiasa({
       customer: customerDetails,
       items: Object.entries(orderItems).map(([name, { quantity, price }]) => ({ name, quantity, price })),
-      zone: deliveryOption,
+      lalamove,
     });
     sendToWhatsApp(waDelivery(order, {
       masa: `${tarikh(order.waktu)}, ${jam(order.waktu)}`,
-      peta: pautanPeta(customerDetails.address),
+      peta: lalamove && pautanPeta(customerDetails.address),
       resit: pautanResit(order),
     }));
     setStatus('done');
@@ -137,7 +116,6 @@ const BookingDelivery = ({ active = true, kategoriMula = null }) => {
       toastTimer.current = setTimeout(() => setToastMsg(''), 3500);
     }
     if (itemCount === 0) return scrollAndFocus(menuRef.current);
-    if (!deliveryOption) return scrollAndFocus(deliverySectionRef.current);
     const field = ['name', 'phone', 'address']
       .map((n) => asideRef.current?.querySelector(`[name="${n}"]`))
       .find((el) => el && el.value.trim() === '');
@@ -167,20 +145,15 @@ const BookingDelivery = ({ active = true, kategoriMula = null }) => {
               onChangeQty={handleQuantityChange}
             />
           </div>
-          <ZonePicker
-            ref={deliverySectionRef}
-            options={DELIVERY_OPTIONS}
-            selected={deliveryOption}
-            onSelect={handleDeliverySelect}
-            needsAttention={!deliveryOption && itemCount > 0}
-          />
         </div>
         <div className="order-layout__aside gc-stack" ref={asideRef}>
-          <DeliverySummary orderItems={orderItems} deliveryOption={deliveryOption} totalAmount={totalAmount} />
+          <DeliverySummary orderItems={orderItems} totalAmount={totalAmount} />
           <DeliveryForm
             details={customerDetails}
             onChange={handleInputChange}
             onSubmit={handleCombinedAction}
+            lalamove={lalamove}
+            onLalamove={setLalamove}
             isValid={isFormValid}
             status={status}
             missing={missing}
@@ -206,7 +179,6 @@ const BookingDelivery = ({ active = true, kategoriMula = null }) => {
           </div>
         </div>
       )}
-      <NotesModal isOpen={isModalOpen} onClose={handleModalClose} />
     </>
   );
 };

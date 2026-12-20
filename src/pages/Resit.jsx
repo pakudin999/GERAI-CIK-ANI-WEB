@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { copy } from '../data/copy.js';
+import { copy, pdfLabels } from '../data/copy.js';
 import { GAMBAR_ITEM, GAMBAR_SET, GAMBAR_WAKIL } from '../data/gambar.js';
 import { bacaResit, jam, nomborWa, pautanPeta, tarikh } from '../lib/order.js';
 import { buatResit } from '../lib/pdf.js';
@@ -66,11 +66,12 @@ const Resit = () => {
 
             <section className="gc-card resit-orang">
               <h1 className="gc-h2">{o.customer.name}</h1>
-              <p>{o.customer.address}</p>
+              <p><strong>{majlis ? (o.jaga ? pdfLabels.majlis.jaga : pdfLabels.majlis.hantar) : o.lalamove ? C.lalamove : copy.delivery.pickup}</strong></p>
+              {o.customer.address && <p>{o.customer.address}</p>}
               {o.customer.notes && <p><strong>{C.nota}:</strong> {o.customer.notes}</p>}
               <div className="kaki__peta">
                 {wa && <a className="butang-logo" href={`https://wa.me/${wa}`} target="_blank" rel="noopener noreferrer"><LogoWhatsApp />{o.customer.phone}</a>}
-                <a className="butang-logo" href={pautanPeta(o.customer.address)} target="_blank" rel="noopener noreferrer"><LogoGoogleMaps />{C.peta}</a>
+                {o.customer.address && <a className="butang-logo" href={pautanPeta(o.customer.address)} target="_blank" rel="noopener noreferrer"><LogoGoogleMaps />{C.peta}</a>}
               </div>
             </section>
 
@@ -85,12 +86,6 @@ const Resit = () => {
                   <Harga nilai={i.price * i.quantity} />
                 </div>
               ))}
-              {!majlis && (
-                <div className="gc-price-row">
-                  <span className="gc-price-row__name">{o.isPickup ? copy.delivery.rowPickup : `${copy.delivery.rowDelivery}: ${o.zone.location}`}</span>
-                  <Harga nilai={o.zone.fee} />
-                </div>
-              )}
               {majlis && o.deposit > 0 && (
                 <>
                   <div className="gc-price-row"><span className="gc-price-row__name">{copy.majlis.totalLabel}</span><Harga nilai={o.total} /></div>

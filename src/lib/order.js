@@ -1,4 +1,4 @@
-import { MENU_CATEGORIES, DELIVERY_OPTIONS, PICKUP_OPTION, MAJLIS_CENDOL_ITEMS, MAJLIS_UBI_PACKAGES, MAJLIS_FREEBIE_MIN_QTY } from '../data/constants.js';
+import { MENU_CATEGORIES, MAJLIS_CENDOL_ITEMS, MAJLIS_UBI_PACKAGES, MAJLIS_FREEBIE_MIN_QTY } from '../data/constants.js';
 import { getPriceForQuantity } from './money.js';
 
 // Satu bentuk order untuk mesej WhatsApp, page resit owner dan PDF.
@@ -18,8 +18,8 @@ export const kod = (nama) => {
   for (let i = 0; i < nama.length; i++) h = Math.imul(h ^ nama.charCodeAt(i), 16777619) >>> 0;
   return (h % 1679616).toString(36).padStart(4, '0');
 };
-const cari = (senarai, k, medan = 'name') => {
-  const x = senarai.find((i) => kod(i[medan]) === k);
+const cari = (senarai, k) => {
+  const x = senarai.find((i) => kod(i.name) === k);
   if (!x) throw new Error('Item dalam link dah tak ada dalam menu');
   return x;
 };
@@ -29,16 +29,16 @@ const bilangan = (q) => {
 };
 const campur = (items) => items.reduce((a, i) => a + i.price * i.quantity, 0);
 
-export const orderDelivery = ({ customer, items, zone, waktu = new Date() }) => {
-  const subtotal = campur(items);
-  return { jenis: 'd', waktu, customer, items, zone, isPickup: zone.location === PICKUP_OPTION.location, subtotal, total: subtotal + zone.fee };
-};
+// Order Biasa: total = makanan sahaja. Lalamove dibincang di WhatsApp dan dibayar asing.
+export const orderBiasa = ({ customer, items, lalamove, waktu = new Date() }) => ({
+  jenis: 'd', waktu, customer: { ...customer, address: lalamove ? customer.address : '' }, items, lalamove, total: campur(items),
+});
 
-export const orderMajlis = ({ customer, items, deposit, eventDate, waktu = new Date() }) => {
+export const orderMajlis = ({ customer, items, deposit, eventDate, jaga, waktu = new Date() }) => {
   const total = campur(items);
   const bayar = parseFloat(deposit) || 0;
   return {
-    jenis: 'm', waktu, customer, eventDate, total, deposit: bayar, balance: total - bayar,
+    jenis: 'm', waktu, customer, eventDate, jaga: !!jaga, total, deposit: bayar, balance: total - bayar,
     items: items.map((i) => {
       const pakej = MAJLIS_UBI_PACKAGES.find((p) => p.name === i.name);
       return { ...i, description: pakej?.description, percuma: !pakej && i.quantity >= MAJLIS_FREEBIE_MIN_QTY };
@@ -63,9 +63,9 @@ const dariTeks = (t) => JSON.parse(new TextDecoder().decode(Uint8Array.from(atob
 export const pautanResit = (o) => {
   const c = o.customer;
   const data = [
-    1, o.jenis, Math.floor(o.waktu / 60000), c.name.trim(), c.phone.trim(), c.address.trim(),
+    2, o.jenis, Math.floor(o.waktu / 60000), c.name.trim(), c.phone.trim(), c.address.trim(),
     o.items.map((i) => [kod(i.name), i.quantity]), o.total,
-    ...(o.jenis === 'd' ? [kod(o.zone.location), (c.notes || '').trim()] : [o.eventDate, o.deposit]),
+    ...(o.jenis === 'd' ? [o.lalamove ? 'l' : 'p', (c.notes || '').trim()] : [o.eventDate, o.deposit, o.jaga ? 1 : 0]),
   ];
   // "x" di hujung supaya WhatsApp tak potong aksara terakhir dari link.
   return `${window.location.origin}${import.meta.env.BASE_URL}${TANDA}${keTeks(data)}x`;
@@ -73,21 +73,22 @@ export const pautanResit = (o) => {
 
 // Buka semula order dari link. `sama` = jumlah dalam link sama dengan harga menu sekarang.
 export const bacaResit = (hash) => {
-  const [versi, jenis, minit, name, phone, address, senarai, jumlah, a, b] = dariTeks(hash.slice(TANDA.length).replace(/x$/, ''));
-  if (versi !== 1 || !senarai.length) throw new Error('Link resit tak sah');
+  const [versi, jenis, minit, name, phone, address, senarai, jumlah, a, b, jaga] = dariTeks(hash.slice(TANDA.length).replace(/x$/, ''));
+  if (![1, 2].includes(versi) || !senarai.length) throw new Error('Link resit tak sah');
   const waktu = new Date(minit * 60000);
   const teks = [name, phone, address].map(String);
   const customer = { name: teks[0], phone: teks[1], address: teks[2], notes: jenis === 'd' ? String(b || '') : '' };
   let o;
   if (jenis === 'd') {
     const items = senarai.map(([k, q]) => ({ name: cari(MENU, k).name, price: cari(MENU, k).price, quantity: bilangan(q) }));
-    o = orderDelivery({ customer, items, zone: cari(DELIVERY_OPTIONS, a, 'location'), waktu });
+    // Link versi 1 (zaman zon delivery) simpan kod zon di tempat ni.
+    o = orderBiasa({ customer, items, lalamove: versi === 1 ? a !== kod('PICKUP SENDIRI') : a === 'l', waktu });
   } else {
     const items = senarai.map(([k, q]) => {
       const i = cari([...MAJLIS_CENDOL_ITEMS, ...MAJLIS_UBI_PACKAGES], k);
       return { name: i.name, quantity: bilangan(q), price: i.tiers ? getPriceForQuantity(i, q) : i.price };
     });
-    o = orderMajlis({ customer, items, eventDate: a, deposit: b, waktu });
+    o = orderMajlis({ customer, items, eventDate: a, deposit: b, jaga, waktu });
   }
   return { ...o, sama: Math.abs(o.total - jumlah) < 0.005, jumlahAsal: Number(jumlah) };
 };

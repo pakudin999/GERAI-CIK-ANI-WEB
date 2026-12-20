@@ -1,19 +1,18 @@
 import React from 'react';
 import { copy } from '../data/copy.js';
-import { MAJLIS_UBI_PACKAGES, PICKUP_OPTION } from '../data/constants.js';
+import { MAJLIS_UBI_PACKAGES } from '../data/constants.js';
 import { rm } from '../lib/money.js';
 
 // Ringkasan (cart) Order Biasa.
-export const DeliverySummary = ({ orderItems, deliveryOption, totalAmount }) => {
+export const DeliverySummary = ({ orderItems, totalAmount }) => {
   const C = copy.delivery;
   const entries = Object.entries(orderItems);
-  const hasItems = entries.length > 0;
   return (
     <div className="gc-sticky-lg">
       <div className="gc-summary">
         <h2 className="gc-summary__title">{C.summaryTitle}</h2>
         <div id="orderSummary">
-          {!hasItems && !deliveryOption ? (
+          {!entries.length ? (
             <p className="gc-summary__empty">{C.summaryEmpty}</p>
           ) : (
             <>
@@ -26,29 +25,6 @@ export const DeliverySummary = ({ orderItems, deliveryOption, totalAmount }) => 
                   <span>{rm(price * quantity)}</span>
                 </div>
               ))}
-              {hasItems && !deliveryOption && (
-                <>
-                  <hr className="gc-summary__sep" />
-                  <div className="gc-summary__row">
-                    <div>{C.rowDelivery}</div>
-                    <span>{C.rowDeliveryPending}</span>
-                  </div>
-                </>
-              )}
-              {deliveryOption && (
-                <>
-                  {hasItems && <hr className="gc-summary__sep" />}
-                  <div className="gc-summary__row">
-                    <div>
-                      {deliveryOption.location === PICKUP_OPTION.location ? C.rowPickup : C.rowDelivery}
-                      {deliveryOption.location !== PICKUP_OPTION.location && (
-                        <span className="gc-summary__meta">{deliveryOption.location}</span>
-                      )}
-                    </div>
-                    <span>{rm(deliveryOption.fee)}</span>
-                  </div>
-                </>
-              )}
             </>
           )}
         </div>

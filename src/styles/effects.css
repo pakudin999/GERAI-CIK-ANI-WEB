@@ -133,7 +133,6 @@ body::after {
 .gc-nav__item,
 .gc-tabs__btn,
 .bottom-nav__item,
-.gc-zone-option,
 .gc-pkg,
 .gc-menu-card,
 .gc-accordion__trigger {
@@ -149,7 +148,6 @@ body::after {
 .bottom-nav__item:active {
   transform: scale(0.97);
 }
-.gc-zone-option:active,
 .gc-pkg:active,
 .gc-accordion__trigger:active {
   transform: scale(0.99);
@@ -173,12 +171,10 @@ body::after {
     transform: none;
   }
   .gc-menu-card:hover,
-  .gc-pkg:hover,
-  .gc-zone-option:hover {
+  .gc-pkg:hover {
     transform: translateY(-2px);
   }
-  .gc-pkg:active:hover,
-  .gc-zone-option:active:hover {
+  .gc-pkg:active:hover {
     transform: scale(0.99);
   }
 }
@@ -293,45 +289,11 @@ body::after {
   animation: fx-pop 0.28s var(--fx-ease-spring);
 }
 
-.gc-zone-box {
-  position: relative;
-}
-.gc-zone-box.needs-attention::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  border: 2px solid var(--pink-400);
-  pointer-events: none;
-  animation: fx-ring 1.2s ease-out 3 both;
-}
-
 .gc-toast {
   animation: fx-toast-in 0.28s var(--fx-ease) both;
 }
 .gc-toast.is-leaving {
   animation: fx-toast-out 0.2s ease-in both;
-}
-
-.gc-modal__overlay {
-  animation: fx-fade 0.2s ease-out both;
-}
-.gc-modal__sheet {
-  animation: fx-sheet-up 0.34s var(--fx-ease) both;
-}
-.gc-modal.is-closing .gc-modal__overlay {
-  animation: fx-fade-out 0.18s ease-in both;
-}
-.gc-modal.is-closing .gc-modal__sheet {
-  animation: fx-sheet-down 0.2s ease-in both;
-}
-@media (min-width: 640px) {
-  .gc-modal__sheet {
-    animation-name: fx-scale-in;
-  }
-  .gc-modal.is-closing .gc-modal__sheet {
-    animation-name: fx-fade-out;
-  }
 }
 
 .gc-accordion__panel {
@@ -438,8 +400,6 @@ body::after {
   .gc-menu-card:hover,
   .gc-pkg:hover,
   .gc-pkg:active,
-  .gc-zone-option:hover,
-  .gc-zone-option:active,
   .gc-accordion__trigger:active {
     transform: none !important;
   }
@@ -451,7 +411,4 @@ body::after {
     display: none;
   }
   /* Cincin perhatian: kekal nampak sebagai sempadan statik */
-  .gc-zone-box.needs-attention::after {
-    opacity: 0.85;
-  }
 }
